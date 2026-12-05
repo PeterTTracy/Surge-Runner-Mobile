@@ -20,6 +20,7 @@ One line per decision, newest last. Changing one needs a new line, not an edit.
 - 2026-12-05 — Moving development to Claude Code in a repo. Stack stays as it is: keep plain canvas, split into modules, build back to one file. Do not port to an engine. Reason: the game works and the renderer is custom; a port is a rewrite.
 - 2026-12-05 — `index.html` is split into `src/` and rebuilt by `tools/build.js`, which concatenates plain script files in a fixed order inside the one closure (not ES modules, no bundler). The built `index.html` stays committed so the repo is playable as it stands. The first build was byte-identical to the v0.5 handoff.
 - 2026-12-05 — Hosted on GitHub Pages, deployed by a GitHub Actions workflow on every push to `main`. Only `index.html` is published, so the docs and source are not on the public site. This closes the open hosting question. The installable part of the roadmap's deploy step (manifest, icons, offline cache, save export and import) is not done yet.
+- 2026-12-05 — Pete played the deployed build and did not like the lore up front on the start screen. The cold open is removed. Lore arrives as breadcrumbs across a series of runs: the four public notices now turn up one at a time on the results screen (after runs 1, 2, 4 and 6). The spacing is a first guess. View and text only; replays unchanged.
 
 ## Names written during the build (accepted by Pete, 5 December 2026)
 

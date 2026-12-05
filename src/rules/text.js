@@ -33,9 +33,10 @@ const GUIDE={
   rival:{sec:'place',name:'Collective rig',they:'Unauthorised extraction activity.',we:'Scrapper Collective. Same job as you, more friends.',tip:'They drain pumps you wanted. Wrecking one pays, and burns your Ledger.'}
 };
 const STRAINSAY={C:'crystalline, holds a charge',V:'runs hot',A:'spreads and reshapes'};
+// Public notices. Not shown up front: one turns up on the results screen once the player has finished `at` runs.
 const INTRO=[
-  {they:'Promethex Fuel Systems remains committed to supporting all affected communities through this period of biological transition.',we:'Their fuel additive got into every engine on earth. Then it got into us. They call that the Remediation.'},
-  {they:'The Residual Zone is closed to the public pending remediation.',we:"We call it the Sump. We are the Re-me's. Nobody remediated anything, so we stayed."},
-  {they:'The Wellness Assurance and Remediation Division is deployed throughout the Zone for your comfort.',we:'WARD. We say Wardens. Their machines. They still pump the Slick, and they guard it. The Slick is fuel, poison, medicine and money.'},
-  {they:'Unauthorised extraction is strongly discouraged.',we:"That is the job. You have Gunk's garage and Gunk's rig. Nobody has Gunk. Drive in, fill the tank, get out."}
+  {at:1,they:'Promethex Fuel Systems remains committed to supporting all affected communities through this period of biological transition.',we:'Their fuel additive got into every engine on earth. Then it got into us. They call that the Remediation.'},
+  {at:2,they:'The Residual Zone is closed to the public pending remediation.',we:"We call it the Sump. We are the Re-me's. Nobody remediated anything, so we stayed."},
+  {at:4,they:'The Wellness Assurance and Remediation Division is deployed throughout the Zone for your comfort.',we:'WARD. We say Wardens. Their machines. They still pump the Slick, and they guard it. The Slick is fuel, poison, medicine and money.'},
+  {at:6,they:'Unauthorised extraction is strongly discouraged.',we:"That is the job. You have Gunk's garage and Gunk's rig. Nobody has Gunk. Drive in, fill the tank, get out."}
 ];

@@ -84,7 +84,7 @@ Gaps the bible still has: nothing between Year 9 and Year 40, which is where the
 
 A player can hold about seven new words in the first minute. The game is built around this order.
 
-- **Tier 1, stated in the cold open:** the Consortium, the Remediation, the Sump, Re-me's, the Slick, WARD, Gunk.
+- **Tier 1, stated in the public notices (handed out across the first six runs):** the Consortium, the Remediation, the Sump, Re-me's, the Slick, WARD, Gunk.
 - **Tier 2, taught at first contact by the field guide and the Frequency:** the Surge, Heat, the Ledger, scrap, and every creature, unit and site by name.
 - **Tier 3, flavour that is never required:** the Fund, Company Gold, Sump Royalty, Burnt Ledger, Going Deep, Straights, the Promethean philosophy, the Clean Zones.
 

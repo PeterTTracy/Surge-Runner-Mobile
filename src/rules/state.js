@@ -1,4 +1,4 @@
-let META={bank:0,up:{plate:0,engine:0,turret:0,magnet:0,head:0,ins:0},best:{surge:0,out:0},runs:0,muted:false,shake:true,seen:false,ledger:0,rig:'garage',gunk:0,tips:{},fg:{},intro:false};
+let META={bank:0,up:{plate:0,engine:0,turret:0,magnet:0,head:0,ins:0},best:{surge:0,out:0},runs:0,muted:false,shake:true,seen:false,ledger:0,rig:'garage',gunk:0,tips:{},fg:{},notes:0};
 let S=null,R=Math.random;
 let FXMAX=420;
 

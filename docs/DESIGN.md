@@ -110,7 +110,7 @@ The first arrives at about 26 seconds, then one every 40 to 65, two at most. Eac
 
 ## How the world is explained [GUIDE, INTRO, discover()]
 
-- **Cold open.** First launch shows four Consortium public notices, each followed by what it means in the Sump's words. Skippable, and replayable from the title ("The story so far").
+- **Public notices.** There is no cold open; first launch goes straight to the title. Four Consortium public notices, each followed by what it means in the Sump's words, arrive one at a time on the results screen once the player has finished 1, 2, 4 and 6 runs (the `at` field in `INTRO`). The ones already received can be re-read from the title ("Public notices"), which appears after the first.
 - **Field guide.** Thirty-one entries in four groups: words, the zone, the Consortium, places. Every entry is written three ways: *They say* (Consortium wording), *We say* (the Sump's), *Do* (what it means for play). Words are open from the start. Everything else fills in the first time it is on screen.
 - **First contact.** The first time a creature, unit or site is on screen, its name is tagged above it for seven seconds and the Frequency reads out the "Do" line.
 - **Three voices.** Teal messages are the Consortium, green are the Frequency, yellow are the rig's own status. Each Heat level is announced as a Consortium notice in euphemism, then translated by the Frequency.
@@ -118,4 +118,4 @@ The first arrives at about 26 seconds, then one every 40 to 65, two at most. Eac
 
 ## Save data
 
-`localStorage` key `sump-surge-runner-v1`: bank, garage levels, bests, runs, Ledger, chosen rig, Gunk count, which tips have been shown, which field guide entries are open, whether the cold open has been seen, sound and shake settings. No mid-run save.
+`localStorage` key `sump-surge-runner-v1`: bank, garage levels, bests, runs, Ledger, chosen rig, Gunk count, which tips have been shown, which field guide entries are open, how many public notices have arrived, sound and shake settings. No mid-run save.

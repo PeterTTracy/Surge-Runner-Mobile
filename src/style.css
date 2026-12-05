@@ -169,11 +169,12 @@ h1,h2,p{margin:0}
 .frag small{display:block;font:700 12px/1 var(--f-sign);letter-spacing:.14em;color:var(--hazard);margin-bottom:5px;text-transform:uppercase}
 .frag.lost{border-color:var(--bad);color:var(--dim)}.frag.lost small{color:var(--bad)}
 #toast.corp small{color:var(--corp)}
-#scr.intro .in{min-height:100%}
 .notice{background:#eef6f4;color:#10201e;padding:14px 16px 16px;border-top:6px solid var(--corp);display:flex;flex-direction:column;gap:8px}
 .notice span{font:700 12px/1.2 var(--f-sign);letter-spacing:.2em;text-transform:uppercase;color:#1f6f66}
 .notice b{font:400 22px/1 var(--f-stencil);letter-spacing:.05em;text-transform:uppercase}
 .notice p{font:600 19px/1.3 var(--f-sign)}
+.crumb{display:flex;flex-direction:column;gap:10px}
+.crumb .notice p{font-size:16px}.crumb .notice b{font-size:17px}.crumb .wesay p{font-size:clamp(19px,5.6vw,23px)}
 .wesay{padding:4px 2px 0;transform:rotate(-1.5deg)}
 .wesay span{display:block;font:700 12px/1 var(--f-sign);letter-spacing:.2em;text-transform:uppercase;color:var(--amor);margin-bottom:8px}
 .wesay p{font:400 clamp(24px,7.4vw,31px)/1.18 var(--f-spray);color:var(--hazard);text-shadow:0 2px 0 #000,0 0 26px rgba(164,240,74,.35)}
