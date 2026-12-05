@@ -30,7 +30,7 @@ function onHeat(n){
 function dump(){
   if(!S||S.state!=='play'||S.over||(S.haul<10&&S.cans<1)||S.dumpCd>0)return false;
   const r=S.rig,n=Math.floor(S.haul/2),m=Math.ceil(S.cans/2),fx=Math.cos(r.a),fy=Math.sin(r.a);S.haul-=n;S.cans-=m;S.dumpCd=1;let left=n;
-  const toss=(k,v)=>{const a=r.a+Math.PI+(Math.random()-.5)*1.2,sp=60+Math.random()*110;S.picks.push({x:r.x-fx*22,y:r.y-fy*22,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,v,t:-6,crate:1})};
+  const toss=(k,v)=>{const a=r.a+Math.PI+(R()-.5)*1.2,sp=60+R()*110;S.picks.push({x:r.x-fx*22,y:r.y-fy*22,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,v,t:-6,crate:1})};
   while(left>0){const v=Math.min(12,left);left-=v;toss('s',v)}
   for(let i=0;i<m;i++)toss('c',1);
   r.vx+=fx*140;r.vy+=fy*140;label(r.x,r.y-28,m?'DUMPED '+m+(m>1?' CANS':' CAN'):'DUMPED '+n,'Y',20);ring(r.x,r.y,10,70,.3,'Y',4);sfx('thump');return true;

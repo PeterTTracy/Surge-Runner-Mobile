@@ -485,8 +485,8 @@ function hurt(e,d,why){
   if(d>=4&&S.texts.length<34)S.texts.push({x:e.x+(Math.random()-.5)*e.r,y:e.y-e.r,s:''+Math.round(d),life:.55,max:.55,col:why==='react'?'Y':why==='ram'?'O':'W',size:why==='react'?19:13,big:0});
   if(e.hp<=0)kill(e);
 }
-function drop(x,y,k,v,spd){if(S.picks.length>=230){const p=S.picks[Math.floor(Math.random()*S.picks.length)];if(p.k===k){p.v+=v;return}}
-  const a=Math.random()*TAU,s=(spd||90)*(.3+Math.random()*.7);S.picks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,k,v,t:0})}
+function drop(x,y,k,v,spd){if(S.picks.length>=230){const p=S.picks[Math.floor(R()*S.picks.length)];if(p.k===k){p.v+=v;return}}
+  const a=R()*TAU,s=(spd||90)*(.3+R()*.7);S.picks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,k,v,t:0})}
 function kill(e){
   const d=E[e.type];e.dead=1;S.kills++;S.combo++;S.comboT=T.comboHold;if(S.combo>S.bestCombo)S.bestCombo=S.combo;
   S.charge=Math.min(1,S.charge+(d.boss?.6:T.chargeKill*(d.xp>2?2:1)));
@@ -567,7 +567,7 @@ function onHeat(n){
 function dump(){
   if(!S||S.state!=='play'||S.over||(S.haul<10&&S.cans<1)||S.dumpCd>0)return false;
   const r=S.rig,n=Math.floor(S.haul/2),m=Math.ceil(S.cans/2),fx=Math.cos(r.a),fy=Math.sin(r.a);S.haul-=n;S.cans-=m;S.dumpCd=1;let left=n;
-  const toss=(k,v)=>{const a=r.a+Math.PI+(Math.random()-.5)*1.2,sp=60+Math.random()*110;S.picks.push({x:r.x-fx*22,y:r.y-fy*22,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,v,t:-6,crate:1})};
+  const toss=(k,v)=>{const a=r.a+Math.PI+(R()-.5)*1.2,sp=60+R()*110;S.picks.push({x:r.x-fx*22,y:r.y-fy*22,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,v,t:-6,crate:1})};
   while(left>0){const v=Math.min(12,left);left-=v;toss('s',v)}
   for(let i=0;i<m;i++)toss('c',1);
   r.vx+=fx*140;r.vy+=fy*140;label(r.x,r.y-28,m?'DUMPED '+m+(m>1?' CANS':' CAN'):'DUMPED '+n,'Y',20);ring(r.x,r.y,10,70,.3,'Y',4);sfx('thump');return true;
@@ -686,7 +686,7 @@ function stepWeapons(dt){
   if(w.pulse){cd.pulse-=dt;if(cd.pulse<=0){const l=w.pulse,rad=(88+13*l)*(ev.pulse?1.5:1);cd.pulse=2.7-.2*l;ring(r.x,r.y,18,rad,.3,'C',5);if(ev.pulse)ring(r.x,r.y,14,rad,.42,'A',4);
     const pp=poolAt(r.x,r.y);if(pp)poolSet(pp,'charge');
     aoe(r.x,r.y,rad,e=>{hurt(e,7+4*l,'arc');if(ev.pulse)mark(e,'coat');mark(e,'charge');if(!E[e.type].boss){const dx=e.x-r.x,dy=e.y-r.y,d=Math.hypot(dx,dy)||1;e.vx+=dx/d*160;e.vy+=dy/d*160;e.stun=Math.max(e.stun,.2)}});sfx('pulse')}}
-  if(w.burner&&r.sp>70){r.trail+=r.sp*dt;if(r.trail>24){r.trail=0;const l=w.burner,ex=ev.burner?1:0;if(S.zones.length<90)S.zones.push({k:'fire',x:r.x-Math.cos(r.a)*22,y:r.y-Math.sin(r.a)*22,r:17+l*1.5+ex*7,life:1.4+.35*l+ex*1.2,max:1.4+.35*l+ex*1.2,dps:12+6*l,tk:Math.random()*.2,ch:ex})}}
+  if(w.burner&&r.sp>70){r.trail+=r.sp*dt;if(r.trail>24){r.trail=0;const l=w.burner,ex=ev.burner?1:0;if(S.zones.length<90)S.zones.push({k:'fire',x:r.x-Math.cos(r.a)*22,y:r.y-Math.sin(r.a)*22,r:17+l*1.5+ex*7,life:1.4+.35*l+ex*1.2,max:1.4+.35*l+ex*1.2,dps:12+6*l,tk:R()*.2,ch:ex})}}
   if(w.mortar){cd.mortar-=dt;if(cd.mortar<=0){const l=w.mortar;let any=false;
     for(let s=0;s<(l>=3?2:1);s++){let best=null,bn=-1;for(let i=0;i<5;i++){const e=S.en[Math.floor(R()*S.en.length)];if(!e||e.dead||e.passive)continue;const dx=e.x-r.x,dy=e.y-r.y;if(dx*dx+dy*dy>350*350)continue;let c=0;aoe(e.x,e.y,60,()=>c++);if(c>bn){bn=c;best=e}}
       if(best){any=true;S.mort.push({x0:r.x,y0:r.y,x1:best.x+best.vx*.5,y1:best.y+best.vy*.5,t:0,dur:.55,l})}}
