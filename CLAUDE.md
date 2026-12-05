@@ -18,6 +18,7 @@ The source is in `src/`. `node tools/build.js` joins it into `index.html`, which
 
 - `src/page.html` is the page shell, `src/style.css` the CSS, `src/markup.html` the markup.
 - `src/rules/*.js` and `src/view/*.js` are the script. They are not ES modules: the build concatenates them, in the order listed in `tools/build.js`, inside one closure. A file can use anything declared in a file above it. A new file must be added to that list.
+- Outside the build, at the repo root: `manifest.webmanifest`, `sw.js` (offline cache) and `icons/` make the deployed page installable. The deploy workflow publishes them next to `index.html`. The game must keep working without them, as a single file.
 - The tunables tables are in `src/rules/tunables.js`. The field guide and other game text are in `src/rules/text.js`.
 
 The script has two halves:

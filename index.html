@@ -8,6 +8,15 @@
 <style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <!-- host-reset:end -->
 <title>Surge Runner (prototype)</title>
+<!-- install:start (manifest, icons and home-screen tags; tools/make_artifact.js strips this) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Surge Runner">
+<!-- install:end -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Rubik+Spray+Paint&family=Saira+Stencil+One&display=swap">
 <style>
@@ -1441,6 +1450,11 @@ function frame(ts){
 function boot(){resize();startDemo();vTitle();try{document.fonts&&document.fonts.load('30px "Rubik Spray Paint"');document.fonts&&document.fonts.load('20px "Saira Stencil One"')}catch(e){}requestAnimationFrame(frame)}
 API.view={V,UI,startRun,ACT,DBG,dbgToggle,dbgPanel};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot();
+/* ---------- install: register the offline cache when the game is served from a real site ---------- */
+// Skipped when opened as a file, inside a Claude artifact, or anywhere without sw.js next to the page (the register call just fails quietly).
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!window.claude){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
 })();
 </script>
 </body>
