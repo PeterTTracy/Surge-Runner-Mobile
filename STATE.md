@@ -58,5 +58,5 @@ The bot carries out five or six canisters on a typical run, which is a little un
 1. Done: split into `src/` with a build that emits the same single file.
 2. Done: debug overlay, tuning panel, and every gameplay path on the seeded `R()` (a run replays from its seed).
 3. Tuning pass from Pete's playtest notes, one problem per ask (`BUG_REPORT.md` has the template).
-4. Partly done: a workflow publishes `index.html` to GitHub Pages on every push to `main` (needs Pages switched on in the repo settings). Still to do: make it installable (manifest, icons, offline cache) and add save export and import.
+4. Mostly done: a workflow publishes the game to GitHub Pages on every push to `main`, and the page is installable (manifest, icons, offline cache). Not tried on a real phone yet. Still to do: save export and import, because Safari can clear a site's storage after a week without a visit.
 5. The Divisions update (`docs/ROADMAP.md`).
