@@ -6,6 +6,8 @@ A one-thumb driving action game for phones, set in The Sump. Drive in, fill the 
 
 Open `index.html` in a browser, or serve the folder (`npm run serve`) and open it on a phone on the same network. Drag to drive. Keyboard: arrows or WASD, Space for Redline, Q to dump cargo, P to pause. Backquote (or a three-finger tap) opens the debug overlay and tuning panel.
 
+Or play the deployed build at https://peterttracy.github.io/Surge-Runner-Mobile/ once GitHub Pages is switched on (Settings > Pages > Source: GitHub Actions). Every push to `main` republishes `index.html` and nothing else.
+
 ## Work on it
 
 - `CLAUDE.md` — rules for working in this repo. Read first.
