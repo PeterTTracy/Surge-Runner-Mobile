@@ -4,6 +4,7 @@
   "private": true,
   "description": "The Sump: Surge Runner. One-thumb driving action game for phones, plain canvas, no dependencies.",
   "scripts": {
+    "build": "node tools/build.js",
     "check": "bash tools/check.sh",
     "sim": "node tools/sim.js balance",
     "golden": "node tools/sim.js golden",

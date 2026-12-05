@@ -2,7 +2,7 @@
 
 ## Build
 
-v0.5. On top of the v0.3 "depth update" and v0.4 "legibility update", it makes Slick canisters the cargo that sells and renames CARS to WARD. Playable end to end. Until now it lived only as a Claude artifact; this repo is the first time it is in source control.
+v0.5. On top of the v0.3 "depth update" and v0.4 "legibility update", it makes Slick canisters the cargo that sells and renames CARS to WARD. Playable end to end. It is in source control at `PeterTTracy/Surge-Runner-Mobile`. The source is split into `src/` and built into `index.html` by `tools/build.js`; the first build was byte-identical to the v0.5 handoff, so nothing about the game changed.
 
 ## What is in the game
 
@@ -40,7 +40,7 @@ The bot carries out five or six canisters on a typical run, which is a little un
 
 ## Known debts
 
-1. **One 145 KB file with very long lines.** Rules and view share one closure. Hard to review, easy to break.
+1. **Rules and view still share one closure.** The source is now 17 script files under `src/`, but they are concatenated, not real modules, and many lines are still very long. Nothing but convention stops a rules file touching the DOM.
 2. **Gameplay paths that use `Math.random()`**: pickup scatter in `drop()`, crate scatter in `dump()`, fire-zone tick offsets, the pickup-merge choice. The test harness pins `Math.random` so replays are exact, but the game itself is not replayable from a seed alone.
 3. **No debug overlay or tuning panel.** The `__SUMP` global is the only handle.
 4. **Save data has no version field.** Key `sump-surge-runner-v1`, merged over defaults on load.
@@ -49,7 +49,7 @@ The bot carries out five or six canisters on a typical run, which is a little un
 
 ## Next, in order
 
-1. Split `index.html` into source modules with a build that emits the same single file. No behaviour change; goldens must match. (`docs/KICKOFF.md` has the prompt.)
+1. Done: split into `src/` with a build that emits the same single file.
 2. Tuning pass from Pete's playtest notes, with a debug overlay and a live tuning panel.
 3. Deploy as an installable page on GitHub Pages, the way Pete's earlier Sump roguelite is deployed.
 4. The Divisions update (`docs/ROADMAP.md`).

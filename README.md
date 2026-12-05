@@ -11,5 +11,6 @@ Open `index.html` in a browser, or serve the folder (`npm run serve`) and open i
 - `CLAUDE.md` — rules for working in this repo. Read first.
 - `STATE.md` — where the build stands and what is next.
 - `docs/DESIGN.md` — every system and number. `docs/LORE.md` — canon. `docs/ROADMAP.md` — where it is going. `docs/KICKOFF.md` — prompts to start Claude Code sessions.
+- `src/` — the source. `npm run build` (or `node tools/build.js`) joins it into `index.html`. Edit `src/`, not `index.html`.
 - `bash tools/check.sh` — one command that proves the build loads and plays the same. Needs Node 18 or later; the browser smoke test also needs Playwright.
 - `npm run artifact` — writes `dist/artifact.html`, the form the game takes as a Claude artifact.

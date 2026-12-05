@@ -18,6 +18,7 @@ One line per decision, newest last. Changing one needs a new line, not an edit.
 - 2026-12-05 — v0.5: Slick is the cargo that sells. Sites, patrol Haulers, bosses and wrecked rivals pay in Slick canisters: 20 scrap each on extraction, heavy, and lost with the rig. Scrap comes only from what you break. This brings the game in line with the bible. Gameplay changed; goldens re-baselined.
 - 2026-12-05 — v0.5: CARS is renamed WARD, the Wellness Assurance and Remediation Division. The Sump says Wardens. Reason: "CARS" was confusing in a game about a vehicle, and WARD sits in the same register as the Wellness Adaptation Fund. The world bible still says CARS and needs the same edit.
 - 2026-12-05 — Moving development to Claude Code in a repo. Stack stays as it is: keep plain canvas, split into modules, build back to one file. Do not port to an engine. Reason: the game works and the renderer is custom; a port is a rewrite.
+- 2026-12-05 — `index.html` is split into `src/` and rebuilt by `tools/build.js`, which concatenates plain script files in a fixed order inside the one closure (not ES modules, no bundler). The built `index.html` stays committed so the repo is playable as it stands. The first build was byte-identical to the v0.5 handoff.
 
 ## Names written during the build (accepted by Pete, 5 December 2026)
 

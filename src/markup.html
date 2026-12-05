@@ -1,0 +1,20 @@
+<div id="game">
+  <canvas id="cv"></canvas>
+  <div id="hud" class="ui" hidden>
+    <div class="top">
+      <div class="bars"><div class="hbar" id="hull"><i></i><span><b>HULL</b><b id="hulln"></b></span></div><div class="xbar"><i id="xp"></i></div></div>
+      <button class="pbtn" id="pause" aria-label="Pause">II</button>
+    </div>
+    <div class="chips"><span class="chip" id="cargo"><b id="haul">0</b> scrap<i id="wtbar"></i></span><span class="chip cans"><b id="cans">0</b> cans</span><span class="chip heat">Heat <b id="heat">0</b><i id="heatbar"></i></span><span class="chip surge">Surge <b id="surge">0</b> <em id="mult"></em><i id="surgebar"></i></span></div>
+    <div id="contract"></div>
+    <div id="boss" hidden><span id="bossn"></span><div><i id="bossb"></i></div></div>
+    <div id="combo"></div>
+    <div id="toast" aria-live="polite"></div>
+    <div id="hold"></div>
+    <div id="banner"></div>
+    <div id="build"></div>
+    <button id="dump" aria-label="Dump half the cargo" hidden>DUMP<br>HALF</button>
+    <button id="red" aria-label="Redline boost"><span>RED<br>LINE</span></button>
+  </div>
+  <div id="scr" hidden></div>
+</div>
