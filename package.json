@@ -1,0 +1,14 @@
+{
+  "name": "sump-surge-runner",
+  "version": "0.5.0",
+  "private": true,
+  "description": "The Sump: Surge Runner. One-thumb driving action game for phones, plain canvas, no dependencies.",
+  "scripts": {
+    "check": "bash tools/check.sh",
+    "sim": "node tools/sim.js balance",
+    "golden": "node tools/sim.js golden",
+    "smoke": "node tools/smoke.js",
+    "artifact": "node tools/make_artifact.js",
+    "serve": "python3 -m http.server 8080"
+  }
+}

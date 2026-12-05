@@ -1,0 +1,61 @@
+# The Sump: Surge Runner — working rules
+
+Read this, then `STATE.md`, before touching anything.
+
+## What this is
+
+A one-thumb, portrait, real-time driving action game for phones, played from a link. It is set in Pete's universe "The Sump" (`docs/LORE.md`). The current build is v0.5: one `index.html`, about 145 KB, with no dependencies. What every system does and every number behind it is in `docs/DESIGN.md`.
+
+## Stack (frozen; change it only with a new line in DECISIONS.md)
+
+- Plain JavaScript, HTML canvas 2D, WebAudio. No engine, no framework, no runtime dependencies.
+- All art is drawn in code. All sound is synthesised. Fonts come from Google Fonts with fallbacks.
+- Do not port to Phaser, Godot or TypeScript on your own initiative.
+
+## How the code is laid out
+
+`index.html` holds the CSS, the markup and one script. The script has two halves, marked by banner comments:
+
+- **RULES** (top). Pure game logic. No DOM, no canvas, no audio. It runs headless in Node. A run lives in one object, `S`. What persists between runs lives in `META`. Every tunable is in a table: `T` (global numbers), `E` (enemies), `W` and `EVO` (weapons and final forms), `RIGS`, `GARAGE`, `CONTRACTS`, `GUNK`.
+- **VIEW** (bottom, after `if(HEADLESS)return;`). Reads `S` and paints it. Owns input, the HUD, the screens and the sound.
+
+Keep that wall. Rules never touch the DOM. The view changes rules state only through the exported functions (`newRun`, `update`, `choose`, `redline`, `dump`). `globalThis.__SUMP` exposes the rules API for tests and debugging.
+
+## Checking your work
+
+`bash tools/check.sh` must pass before every commit. It runs:
+
+1. a parse check of the game script;
+2. **golden replays**: fixed seeds driven by a bot, compared digest-for-digest with `tools/golden.json`;
+3. a balance summary (read it, it is not pass/fail);
+4. a browser smoke test, if Playwright is installed.
+
+A change that should not alter gameplay (a refactor, a rename, a view-only change) must leave the goldens matching. A change that is meant to alter gameplay re-baselines them in the same commit with `node tools/sim.js golden --write`, and the commit message says gameplay changed.
+
+On a fresh machine the goldens can differ because of the Node version. If they fail on a clean checkout, re-baseline once before you change any code.
+
+You cannot judge feel, fun, readability or difficulty. The checks gate Pete's playtest. They do not replace it.
+
+## How to work
+
+- One increment per ask. Name the files you will touch before you edit.
+- Extend, do not rewrite. Rewriting a working system needs Pete's OK and its own session.
+- New numbers go in the tunables tables, never inline.
+- Gameplay randomness uses the seeded `R()`. `Math.random()` is for effects only. A few gameplay paths still break this rule; see STATE.md.
+- When a change breaks things, go back to the last green commit and retry smaller. Do not stack fixes on a broken build.
+- Update `STATE.md` at the end of every session. Commit every working change.
+
+## Voice and canon
+
+- Canon is in `docs/LORE.md`. Do not invent canon casually. Anything new that has a name goes in DECISIONS.md so Pete can accept or rename it.
+- In-game text is plain, dry and short. Consortium text is corporate euphemism said straight. Re-me text is working-class and wry. No exclamation marks.
+- Every message the game shows comes from one of three voices: the Consortium (teal, euphemism), the Frequency (green, plain speech), or the rig's own status (yellow). A Consortium line that matters is followed by a Frequency translation. Keep that rule.
+- A new proper noun needs a field guide entry (`GUIDE`) written both ways: how the Consortium words it and how the Sump does. `docs/LORE.md` has the vocabulary ladder.
+- Three questions stay open on purpose: where Gunk is, what the Aggregate is, and what the Consortium wants. Hint, never answer.
+
+## Phone constraints
+
+- Portrait, one thumb. Tap targets at least 44 px. Primary buttons bottom right. Safe-area insets respected.
+- Target 60 fps on a mid-range phone. Sprites are pre-rendered to canvases once and stamped. Glows are additive blits of pre-rendered gradients; never use `shadowBlur`.
+- Do not allocate per frame where you can avoid it.
+- Audio starts only after the first tap. The game pauses when the tab is hidden.

@@ -1,0 +1,4 @@
+node_modules/
+dist/
+tools/.tmp_game.js
+.DS_Store
