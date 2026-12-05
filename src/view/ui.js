@@ -48,11 +48,12 @@ const pct=v=>Math.round(v*100)+'%';
 function discover(k){const g=GUIDE[k];if(!g||META.fg[k])return;META.fg[k]=1;UI.tags[k]=S.t+7;if(S.toasts.length<7)S.toasts.push({s:g.tip||g.we,cls:'',dur:3.4,small:'FIELD GUIDE · '+g.name.toUpperCase()});saveMeta()}
 function guideCount(){let n=0,t=0;for(const k in GUIDE){t++;if(GUIDE[k].sec==='word'||META.fg[k])n++}return[n,t]}
 function thumb(k){const src=k==='rival'?SP.rigs.rival:SP[k];if(!src||!src.toDataURL)return'';UI.th=UI.th||{};if(UI.th[k]===undefined){try{UI.th[k]=src.toDataURL()}catch(e){UI.th[k]=''}}return UI.th[k]?`<img src="${UI.th[k]}" alt="">`:''}
-function vIntro(){
-  const p=INTRO[UI.ip],last=UI.ip===INTRO.length-1;
-  show('intro',`<div class="notice"><span>Promethex Fuel Systems Consortium</span><b>Public notice ${UI.ip+1} of ${INTRO.length}</b><p>${esc(p.they)}</p></div>
-  <div class="wesay"><span>What that means</span><p>${esc(p.we)}</p></div><div class="spacer"></div>
-  <button class="btn go" data-a="next">${last?'Open the bay door':'Next'}</button>${last?'':'<button class="btn ghost" data-a="skip">Skip</button>'}`,'dim intro');
+// Public notices arrive one at a time, after a run, not as a cold open. noticeDue() hands out the next one when enough runs are done.
+const noticeHtml=i=>`<div class="crumb"><div class="notice"><span>Promethex Fuel Systems Consortium</span><b>Public notice ${i+1} of ${INTRO.length}</b><p>${esc(INTRO[i].they)}</p></div><div class="wesay"><span>What that means</span><p>${esc(INTRO[i].we)}</p></div></div>`;
+function noticeDue(){const i=META.notes|0;if(i>=INTRO.length||META.runs<INTRO[i].at)return -1;META.notes=i+1;saveMeta();return i}
+function vNotices(){
+  const n=Math.min(META.notes|0,INTRO.length);let h='';for(let i=0;i<n;i++)h+=noticeHtml(i);
+  show('notices',`<span class="corpline">Public notices · ${n} of ${INTRO.length}</span><h2 class="hd">What they told us</h2>${h}${n<INTRO.length?'<p class="small note">More turn up as you keep running.</p>':''}<button class="btn" data-a="title">Back</button>`,'dim');
 }
 function vGuide(){
   const[n,t]=guideCount();let h='';
@@ -70,7 +71,7 @@ function vTitle(){
   <button class="btn go" data-a="run">Go deep</button>
   <div class="row"><button class="btn ghost" data-a="garage">Garage · <b>${META.bank}</b></button><button class="btn ghost" data-a="board">Board · <b>${META.ledger|0}</b></button></div>
   <div class="row"><button class="btn ghost" data-a="how">How to run</button><button class="btn ghost" data-a="guide">Guide · <b>${guideCount()[0]}/${guideCount()[1]}</b></button></div>
-  <button class="linkbtn" data-a="story">The story so far</button>
+  ${META.notes?`<button class="linkbtn" data-a="notices">Public notices · ${Math.min(META.notes,INTRO.length)}/${INTRO.length}</button>`:''}
   <p class="small">${META.runs?`Runs ${META.runs} · Deepest Surge ${b.surge} · Best haul out ${b.out} · Gunk's trail ${META.gunk}/${GUNK.length}`:'One thumb drives. Three minutes a run.'}</p>`,'title');
 }
 function vHow(){
@@ -131,13 +132,14 @@ function vOver(){
   const o=S.over,ok=o.kind==='extract',mm=Math.floor(o.time/60),ss=String(Math.floor(o.time%60)).padStart(2,'0'),rc=S.react;
   const un=o.unlock.map(k=>`<div class="unlock"><small>The ${RIGS[k].fac} will lend you a rig</small><img src="${RIGURL[k]}" alt="" width="120" height="80"><span>${RIGS[k].name}</span></div>`).join('');
   const gk=o.gunkLine?`<div class="frag"><small>Gunk's trail · part ${META.gunk} of ${GUNK.length}</small>${esc(o.gunkLine)}</div>`:o.lostGunk?`<div class="frag lost"><small>Gunk's trail</small>The stamped part went down with the rig. It is still out there.</div>`:'';
+  const ni=noticeDue(),nt=ni<0?'':noticeHtml(ni);
   show('over',`<h1 class="res ${ok?'ok':'bad'}">${ok?'Hauled<br>out':'Rig<br>lost'}</h1>
   <p class="pitch">${ok?'Up the Ramp with the tank full. The Frequency is already telling it bigger than it was.':'The Sump keeps the rig. You walk home with what fits in your pockets.'}</p>
   <div class="tally"><div><span>Scrap</span><span>${o.haul}</span></div><div><span>Slick canisters${ok?' × '+T.canValue:''}</span><span class="${ok?'A':'V'}">${ok?o.cans+' = '+o.cans*T.canValue:o.cans?o.cans+', lost with the rig':'0'}</span></div>
   ${ok?`<div><span>Surge ${o.surge} bonus</span><span>×${o.mult.toFixed(1)}</span></div><div><span>Contract: ${esc(S.contract.s)}</span><span>${o.done?'+'+o.bonus:'missed'}</span></div>`:`<div><span>What fit in your pockets</span><span>${Math.round((T.deathKeep+.1*META.up.ins)*100)}%</span></div>`}
   <div><span>Ledger${o.burnt?' · '+o.burnt+' rig'+(o.burnt>1?'s':'')+' wrecked':''}</span><span class="${o.led<0?'V':'A'}">${o.led>0?'+':''}${o.led} · now ${o.ledger}</span></div>
   <div class="tot"><span>Banked${o.newBest?' · new best':''}</span><span id="bankn">0</span></div></div>
-  ${un}${gk}
+  ${un}${gk}${nt}
   <div class="grid"><div><b>${mm}:${ss}</b>Time</div><div><b>${S.kills}</b>Scrapped</div><div><b>×${S.bestCombo}</b>Best chain</div><div><b>${rc.det+rc.tar+rc.wire}</b>Reactions</div><div><b>${rc.full}</b>Full Remed.</div><div><b>${o.heat}</b>Heat</div></div>
   <button class="btn go" data-a="again">Run it again</button><div class="row"><button class="btn ghost" data-a="run">Change rig</button><button class="btn ghost" data-a="garage">Garage · <b>${META.bank}</b></button></div><button class="btn ghost" data-a="title">Title</button>`,'dim');
   const el=$('bankn'),t0=performance.now();(function tick(){const k=Math.min(1,(performance.now()-t0)/900);if(!el.isConnected)return;el.textContent=Math.round(o.bank*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick)})();
@@ -152,8 +154,7 @@ const ACT={
   rig(d){if((META.ledger|0)>=RIGS[d.k].need){META.rig=d.k;vRoll()}},
   ct(d){UI.roll.ci=+d.i;vRoll()},
   title(){toMenu();vTitle()},how(){vHow()},garage(){vGarage()},board(){vBoard()},guide(){toMenu();vGuide()},
-  story(){UI.ip=0;vIntro()},skip(){META.intro=true;saveMeta();vTitle()},
-  next(){UI.ip++;if(UI.ip>=INTRO.length){META.intro=true;saveMeta();vTitle()}else vIntro()},
+  notices(){vNotices()},
   buy(d){const k=d.k,l=META.up[k]||0,cost=garageCost(k,l);if(l<GARAGE[k].max&&META.bank>=cost){META.bank-=cost;META.up[k]=l+1;saveMeta();vGarage()}},
   pick(d){if(S.state!=='levelup')return;sfx('pickc');choose(+d.i);if(S.state==='levelup')vLevel();else show('')},
   resume(){S.state='play';show('')},
@@ -179,7 +180,7 @@ game.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(!$scr.contains(e.target)&&!e.target.closest('.dbgsheet'))e.preventDefault()},{passive:false});
 const KM={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 document.addEventListener('keydown',e=>{if(KM[e.code]){UI.keys[e.code]=1;e.preventDefault()}
-  if(e.code==='Space'){e.preventDefault();if(UI.shown==='intro')ACT.next();else if(UI.shown==='title')ACT.run();else if(UI.shown==='roll')ACT.go();else redline()}
+  if(e.code==='Space'){e.preventDefault();if(UI.shown==='title')ACT.run();else if(UI.shown==='roll')ACT.go();else redline()}
   if(e.code==='KeyQ')dump();
   if(e.code==='Escape'||e.code==='KeyP'){if(S&&S.state==='pause')ACT.resume();else pause()}
   if(S&&S.state==='levelup'&&/^Digit[123]$/.test(e.code))ACT.pick({i:+e.code.slice(5)-1})});

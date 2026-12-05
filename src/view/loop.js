@@ -12,6 +12,6 @@ function frame(ts){
   }
   requestAnimationFrame(frame);
 }
-function boot(){resize();startDemo();if(META.intro)vTitle();else{UI.ip=0;vIntro()}try{document.fonts&&document.fonts.load('30px "Rubik Spray Paint"');document.fonts&&document.fonts.load('20px "Saira Stencil One"')}catch(e){}requestAnimationFrame(frame)}
+function boot(){resize();startDemo();vTitle();try{document.fonts&&document.fonts.load('30px "Rubik Spray Paint"');document.fonts&&document.fonts.load('20px "Saira Stencil One"')}catch(e){}requestAnimationFrame(frame)}
 API.view={V,UI,startRun,ACT,DBG,dbgToggle,dbgPanel};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot();
