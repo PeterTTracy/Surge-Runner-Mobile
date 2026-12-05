@@ -16,16 +16,16 @@ function onSurge(n){
   S.flash=Math.max(S.flash,.4);S.flashCol='A';S.shake+=.4;sfx('surge');
   if(S.mode==='demo')return;
   banner('SURGE '+n,'A');
-  if(n>=6&&!S.bossDone.aggregate){S.bossDone.aggregate=1;const a=R()*TAU;spawn('aggregate',S.rig.x+Math.cos(a)*(S.viewR+120),S.rig.y+Math.sin(a)*(S.viewR+120));toast('The Frequency has gone quiet. Something very large is glowing.','',4,'THE AGGREGATE')}
-  else if(!META.tips.surge1){META.tips.surge1=1;toast('That is the Surge. A Slick storm, and your pumping feeds it. More wildlife now, and your haul is worth more.','',5,'THE FREQUENCY · 88.8')}
-  else toast(FREQ[(n+S.seed)%FREQ.length],'',3.2,'THE FREQUENCY · HAUL ×'+(1+T.surgeMult*n).toFixed(1));
+  if(n>=6&&!S.bossDone.aggregate){S.bossDone.aggregate=1;const a=R()*TAU;spawn('aggregate',S.rig.x+Math.cos(a)*(S.viewR+120),S.rig.y+Math.sin(a)*(S.viewR+120));toast('The Surge Boss has arrived. It spawns Swarmers and fires homing shots.','warn',4,'SURGE 6')}
+  else if(!META.tips.surge1){META.tips.surge1=1;toast('Surge is the danger level. It rises with time and with every site you drain. More creatures now, and your haul is worth more.','',5,'TIP')}
+  else toast('More creatures. Haul is now worth ×'+(1+T.surgeMult*n).toFixed(1)+'.','',3.2,'SURGE '+n);
 }
 function addHeat(v){if(S.mode!=='run'||S.over)return;const b=Math.floor(S.heat);S.heat=Math.min(5.95,S.heat+v*RIGS[S.rk].heat);const a=Math.floor(S.heat);if(a>b)onHeat(a)}
 function onHeat(n){
   for(const e of S.en)if(e.passive){e.passive=0;e.st=1}
   S.flash=Math.max(S.flash,.3);S.flashCol='T';sfx('charge');banner('HEAT '+n,'T');S.wardT=Math.min(S.wardT,1.5);
-  if(n>=4&&!S.bossDone.super){S.bossDone.super=1;const a=R()*TAU;spawn('super',S.rig.x+Math.cos(a)*(S.viewR+60),S.rig.y+Math.sin(a)*(S.viewR+60));toast('"'+BARKS[0]+'"','corp',3.5,'THE SUPERINTENDENT')}
-  else{toast(HEATMSG[Math.min(3,n)],'corp',3.2,'CONSORTIUM NOTICE · HEAT '+n);toast(HEATSAY[Math.min(3,n)],'',3.6,'THE FREQUENCY · 88.8')}
+  if(n>=4&&!S.bossDone.super){S.bossDone.super=1;const a=R()*TAU;spawn('super',S.rig.x+Math.cos(a)*(S.viewR+60),S.rig.y+Math.sin(a)*(S.viewR+60));toast('The Heat Boss has arrived. Its bullet rings have gaps. Keep moving.','warn',3.5,'HEAT 4')}
+  else toast(HEATMSG[Math.min(3,n)],'warn',3.6,'SECURITY ALERT')
 }
 function dump(){
   if(!S||S.state!=='play'||S.over||(S.haul<10&&S.cans<1)||S.dumpCd>0)return false;

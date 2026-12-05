@@ -15,7 +15,7 @@ function stepWard(dt){
   if(S.en.length>=T.maxEn){S.wardT=1;return}
   if(h<1){S.wardT=12+R()*7;const a=R()*TAU,d=S.viewR+90,x=r.x+Math.cos(a)*d,y=r.y+Math.sin(a)*d,pa=a+Math.PI+(R()<.5?1:-1)*(.35+R()*.3);
     const hl=spawn('hauler',x,y,1);hl.pa=hl.a=pa;hl.freight=1;for(const sd of[-1,1]){const e=spawn('sweeper',x-Math.sin(pa)*46*sd,y+Math.cos(pa)*46*sd,1);e.pa=pa}
-    tip('patrol','A Consortium patrol. It ignores you unless you ram it or drain what it guards. The Hauler is carrying freight.','',5.5,'THE FREQUENCY · 88.8');return}
+    tip('patrol','A Security patrol. It ignores you unless you ram it or drain a site. The Armored Truck is carrying two fuel cans.','',5.5,'TIP');return}
   S.wardT=Math.max(1.1,4.8-h*.8)*(.7+R()*.6)*(S.ramp.hot?.5:1);
   const tbl=[['sweeper',3]];if(h>=2)tbl.push(['contractor',1.6],['hauler',1.1]);if(h>=3)tbl.push(['sentinel',1.2]);
   const type=wpick(tbl),n=type==='sweeper'?1+Math.floor(R()*(1+h*.5)):type==='contractor'&&h>=3&&R()<.5?2:1;
@@ -53,7 +53,8 @@ function stepEnemies(dt){
           if(e.ph){for(let i=0;i<14;i++)shoot(e,base+i/14*TAU,150,7*dm)}else{for(let i=-2;i<=2;i++)shoot(e,base+i*.16,210,8*dm)}
           ring(e.x,e.y,e.r,e.r*2,.3,'T',4);sfx('pew')}
         if(e.st2<=0&&!S.over){e.st2=9;for(let i=0;i<3;i++){const a=R()*TAU;spawn('sweeper',e.x+Math.cos(a)*60,e.y+Math.sin(a)*60)}
-          toast('"'+BARKS[1+Math.floor(R()*3)]+'"','corp',2.6,'THE SUPERINTENDENT')}break}
+          R()}   // a random boss line used to be picked here; the draw stays so replays are unchanged
+          break}
       case'aggregate':{e.vx+=(ux*spd-e.vx)*k;e.vy+=(uy*spd-e.vy)*k;e.st-=dt;e.st2-=dt;
         if(e.st<=0&&!S.over){e.st=4;for(let i=0;i<5;i++){const a=R()*TAU;if(S.en.length<T.maxEn)spawn('tick',e.x+Math.cos(a)*e.r,e.y+Math.sin(a)*e.r)}ring(e.x,e.y,e.r,e.r*1.6,.4,'A',6)}
         if(e.st2<=0&&!S.over){e.st2=5.5;const b=Math.atan2(uy,ux);for(let i=-1;i<=1;i++)shoot(e,b+i*.5,130,9*dm,1)}break}

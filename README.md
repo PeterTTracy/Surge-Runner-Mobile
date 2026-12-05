@@ -1,10 +1,10 @@
-# The Sump: Surge Runner
+# Surge Runner
 
-A one-thumb driving action game for phones, set in The Sump. Drive in, fill the tank, get out before the Surge does.
+A one-thumb driving action game for phones. Drive in, grab the loot, get out before the Surge gets you. It is meant for the setting The Sump, but the lore is on hold and the game uses plain placeholder names while the gameplay is locked down.
 
 ## Play it
 
-Open `index.html` in a browser, or serve the folder (`npm run serve`) and open it on a phone on the same network. Drag to drive. Keyboard: arrows or WASD, Space for Redline, Q to dump cargo, P to pause. Backquote (or a three-finger tap) opens the debug overlay and tuning panel.
+Open `index.html` in a browser, or serve the folder (`npm run serve`) and open it on a phone on the same network. Drag to drive. Keyboard: arrows or WASD, Space for Boost, Q to dump cargo, P to pause. Backquote (or a three-finger tap) opens the debug overlay and tuning panel.
 
 Or play the deployed build at https://peterttracy.github.io/Surge-Runner-Mobile/ once GitHub Pages is switched on (Settings > Pages > Source: GitHub Actions). Every push to `main` republishes `index.html` and nothing else.
 

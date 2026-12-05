@@ -5,26 +5,26 @@ function stepSites(dt){
   const r=S.rig;if(S.over)return;
   for(const p of nearPumps()){if(p.dr)continue;const d=Math.hypot(p.x-r.x,p.y-r.y),tank=p.type==='tank';
     if(tank&&d<T.tankR){S.charge=Math.min(1,S.charge+.12*dt);
-      if(!S.w.spill&&!S.w.orbit&&r.red<=0&&S.mode==='run'){r.hull-=6*dt;r.hurtT=Math.max(r.hurtT,.12);tip('tank','Deep Slick eats the rig unless you carry an Amorphous strain. Get in, siphon, get out.','warn',4.5);if(r.hull<=0){r.hull=0;endRun('dead');return}}}
+      if(!S.w.spill&&!S.w.orbit&&r.red<=0&&S.mode==='run'){r.hull-=6*dt;r.hurtT=Math.max(r.hurtT,.12);tip('tank','A Toxic Tank damages the rig unless you carry a Slime weapon. Get in, drain it, get out.','warn',4.5);if(r.hull<=0){r.hull=0;endRun('dead');return}}}
     if(d<(tank?44:T.pumpR)){p.prog+=dt/(tank?T.tankSecs:T.pumpSecs);if(Math.random()<dt*30){const a=Math.random()*TAU;part(p.x+Math.cos(a)*14,p.y+Math.sin(a)*14,(r.x-p.x)*2.2,(r.y-p.y)*2.2,.4,8,'A')}
       if(p.prog>=1){p.dr=true;ring(p.x,p.y,20,170,.45,'A',7);burst(p.x,p.y,'A',26,360,13,.7);S.shake+=.6;S.flash=.3;S.flashCol='A';sfx('surge');
-        if(tank){S.tanks++;siteReward(p.x,p.y,10,0,R()<.5,4);if(S.mode==='run')S.pendingLv++;dropGunk(p.x,p.y,.6);if(S.mode!=='demo')toast('Tank farm drained. That compound does not come out of a pump. Free mutation.','warn',3.2);addSurge(.25);addHeat(T.heatPump)}
-        else{S.drained++;siteReward(p.x,p.y,8,0,R()<.35,2);if(S.drained>=3)dropGunk(p.x,p.y,.2);if(S.mode!=='demo')toast('Pump drained. The Surge noticed. So did the Consortium.','warn',2.6);addSurge(T.pumpSurge);addHeat(T.heatPump)}
+        if(tank){S.tanks++;siteReward(p.x,p.y,10,0,R()<.5,4);if(S.mode==='run')S.pendingLv++;dropGunk(p.x,p.y,.6);if(S.mode!=='demo')toast('Toxic Tank drained. Four fuel cans and a free upgrade.','warn',3.2);addSurge(.25);addHeat(T.heatPump)}
+        else{S.drained++;siteReward(p.x,p.y,8,0,R()<.35,2);if(S.drained>=3)dropGunk(p.x,p.y,.2);if(S.mode!=='demo')toast('Pump drained. Surge and Heat went up.','warn',2.6);addSurge(T.pumpSurge);addHeat(T.heatPump)}
         swarm(4+Math.floor(S.surge*1.5),'hound')}}
     else p.prog=Math.max(0,p.prog-dt*.4)}
   if(S.mode!=='run')return;
   const k=S.stack,ds=Math.hypot(k.x-r.x,k.y-r.y);
-  if(!k.woke&&ds<640){k.woke=true;toast('The Superstructure. Highest yield in the zone, and they guard it like they know.','',4.5,'THE FREQUENCY');
+  if(!k.woke&&ds<640){k.woke=true;toast('The Stronghold. The biggest payout in the zone, and the heaviest guard.','',4.5,'TIP');
     k.guards=[];for(let i=0;i<4;i++){const a=k.a+i/4*TAU,e=spawn('sentinel',k.x+Math.cos(a)*175,k.y+Math.sin(a)*175);e.guard=1;e.hp=e.max=Math.round(e.max*1.8);k.guards.push(e)}
     for(let i=0;i<3;i++){const a=R()*TAU;spawn('hauler',k.x+Math.cos(a)*110,k.y+Math.sin(a)*110)}
     for(let i=0;i<4;i++){const a=R()*TAU;spawn('sweeper',k.x+Math.cos(a)*220,k.y+Math.sin(a)*220)}}
   k.left=k.woke?k.guards.filter(e=>!e.dead).length:4;
   if(!k.dr){if(ds<T.stackR&&k.left===0){k.prog+=dt/T.stackSecs;if(Math.random()<dt*40){const a=Math.random()*TAU;part(k.x+Math.cos(a)*20,k.y+Math.sin(a)*20,(r.x-k.x)*2,(r.y-k.y)*2,.45,9,'Y')}
       if(k.prog>=1){k.dr=true;S.stackDone=1;siteReward(k.x,k.y,18,30,true,10);for(let i=0;i<3;i++){const a=R()*TAU;spawn('contractor',r.x+Math.cos(a)*(S.viewR+60),r.y+Math.sin(a)*(S.viewR+60))}S.pendingLv++;dropGunk(k.x,k.y,1);
-        banner('STACK CRACKED','Y');ring(k.x,k.y,30,320,.6,'Y',9);burst(k.x,k.y,'Y',44,460,15,.9);S.shake+=1.2;S.flash=.7;S.flashCol='Y';S.hitstop=.15;sfx('full');toast('Now get it home. All of it weighs something.','warn',4);addSurge(.6);addHeat(1.5)}}
+        banner('STRONGHOLD LOOTED','Y');ring(k.x,k.y,30,320,.6,'Y',9);burst(k.x,k.y,'Y',44,460,15,.9);S.shake+=1.2;S.flash=.7;S.flashCol='Y';S.hitstop=.15;sfx('full');toast('Now get it to the Exit. All of it weighs something.','warn',4);addSurge(.6);addHeat(1.5)}}
     else k.prog=Math.max(0,k.prog-dt*.3)}
   const q=S.ramp,d=Math.hypot(q.x-r.x,q.y-r.y);
-  if(!q.hot){if(d<T.rampR){q.prog+=dt/T.callSecs;if(q.prog>=1){q.hot=1;q.left=T.holdSecs;banner('LIFT CALLED','Y');toast('Hold the Ramp. Everything in the zone heard that.','warn',3.5);sfx('surge');S.flash=.4;S.flashCol='Y';S.shake+=.5;ring(q.x,q.y,30,T.holdR,.5,'Y',7);S.spawnT=0;S.wardT=Math.min(S.wardT,1);swarm(4+Math.floor(S.surge*1.5),'hound')}}else q.prog=Math.max(0,q.prog-dt*.6)}
+  if(!q.hot){if(d<T.rampR){q.prog+=dt/T.callSecs;if(q.prog>=1){q.hot=1;q.left=T.holdSecs;banner('EXTRACTION CALLED','Y');toast('Stay in the ring. Everything in the zone is coming for you.','warn',3.5);sfx('surge');S.flash=.4;S.flashCol='Y';S.shake+=.5;ring(q.x,q.y,30,T.holdR,.5,'Y',7);S.spawnT=0;S.wardT=Math.min(S.wardT,1);swarm(4+Math.floor(S.surge*1.5),'hound')}}else q.prog=Math.max(0,q.prog-dt*.6)}
   else{if(d<T.holdR){q.left-=dt;if(q.left<=0)endRun('extract')}else q.left=Math.min(T.holdSecs,q.left+dt*.6)}
 }
 function stepRivals(dt){
@@ -37,7 +37,7 @@ function stepRivals(dt){
     if(v.leave){tx=v.x+Math.cos(v.la)*500;ty=v.y+Math.sin(v.la)*500}
     else{tx=v.tg.x;ty=v.tg.y;const d=Math.hypot(tx-v.x,ty-v.y);
       if(d<56){slow=true;v.prog+=dt/3.6;if(Math.random()<dt*20){const a=Math.random()*TAU;part(tx+Math.cos(a)*14,ty+Math.sin(a)*14,(v.x-tx)*2,(v.y-ty)*2,.4,7,'A')}
-        if(v.prog>=1){v.tg.dr=true;v.cans+=2;v.n++;ring(tx,ty,20,140,.4,'A',5);burst(tx,ty,'A',14,280,11,.6);tip('rival','A Collective rig just drained that pump. Fair game for them. Wreck one and the Ledger hears about it.','',5.5,'THE FREQUENCY')}}}
+        if(v.prog>=1){v.tg.dr=true;v.cans+=2;v.n++;ring(tx,ty,20,140,.4,'A',5);burst(tx,ty,'A',14,280,11,.6);tip('rival','A rival rig just drained that pump. Ram it until it breaks to take its haul, at a cost of 2 Reputation.','',5.5,'TIP')}}}
     const da=angd(Math.atan2(ty-v.y,tx-v.x),v.a);v.a+=clamp(da,-3.2*dt,3.2*dt);const sp=slow?18:(Math.abs(da)>1.2?120:225),k=Math.min(1,3*dt);
     v.vx+=(Math.cos(v.a)*sp-v.vx)*k;v.vy+=(Math.sin(v.a)*sp-v.vy)*k;v.x+=v.vx*dt;v.y+=v.vy*dt;
     const dx=r.x-v.x,dy=r.y-v.y,d=Math.hypot(dx,dy)||1;
@@ -45,8 +45,8 @@ function stepRivals(dt){
       if(v.hitCd<=0&&(r.sp>T.ramMin||r.red>0)){v.hitCd=.5;v.hp-=r.sp*T.ramK*(r.red>0?T.redRam:1)*RIGS[S.rk].ram;v.flash=.12;v.vx+=r.vx*.5;v.vy+=r.vy*.5;if(r.red<=0){r.vx*=.5;r.vy*=.5}
         burst(v.x+nx*18,v.y+ny*18,'Y',8,240,7,.35);S.shake+=.3;sfx('ram');
         if(v.hp<=0){S.burnt++;S.rivals.splice(i,1);siteReward(v.x,v.y,0,v.haul,false,v.cans);burst(v.x,v.y,'V',30,380,14,.8);burst(v.x,v.y,'S',10,200,11,1,2);ring(v.x,v.y,10,160,.45,'V',7);S.shake+=.8;sfx('boom');
-          toast('Rig wrecked. Their haul is on the ground. That is a burnt Ledger: −2.','warn',4.5);continue}
-        if(!v.warned){v.warned=1;toast(v.name+' is a Collective rig. Keep hitting it and the Ledger hears about it.','warn',3.8)}}}
+          toast('Rival wrecked. Its haul is on the ground. Reputation −2.','warn',4.5);continue}
+        if(!v.warned){v.warned=1;toast(v.name+' is a rival rig. Wrecking it costs 2 Reputation.','warn',3.8)}}}
     if(d>1500)S.rivals.splice(i,1);
   }
 }

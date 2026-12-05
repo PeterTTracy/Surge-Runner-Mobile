@@ -57,7 +57,7 @@ function update(dt){
   S.t+=dt;
   if((S.mode==='demo'||S.bot)&&!S.over)botInput();
   stepRig(dt);if(!S.over)addSurge(dt/T.surgeSecs);
-  if(!S.over&&S.mode==='run'&&S.surge>=T.corrodeAt){const r=S.rig;if(!S.corr){S.corr=1;toast('The Surge is eating the rig now. Bad for metal. Get to the Ramp.','warn',5)}
+  if(!S.over&&S.mode==='run'&&S.surge>=T.corrodeAt){const r=S.rig;if(!S.corr){S.corr=1;toast('Surge 9: the Surge itself is damaging the rig now. Get to the Exit.','warn',5)}
     r.hull-=T.corrode*(1+S.surge-T.corrodeAt)*dt;if(Math.random()<dt*14)part(r.x+(Math.random()-.5)*30,r.y+(Math.random()-.5)*30,0,-60,.5,8,'A');if(r.hull<=0){r.hull=0;endRun('dead')}}
   S.fullCd-=dt;stepSpawner(dt);stepWard(dt);stepEnemies(dt);stepRivals(dt);stepWeapons(dt);stepBullets(dt);stepZones(dt);stepPools(dt);stepPicks(dt);stepSites(dt);processReacts();stepFx(dt);
   let j=0;const en=S.en;for(let i=0;i<en.length;i++)if(!en[i].dead)en[j++]=en[i];en.length=j;
@@ -65,5 +65,5 @@ function update(dt){
   else if(S.pendingLv>0&&S.state==='play'&&!S.over){S.state='levelup';S.choices=genChoices()}
 }
 
-const API={T,E,W,UP,GARAGE,GUIDE,INTRO,RIGS,sitesNear,poolAt,EVO,GUNK,CONTRACTS,dump,rollContracts,get S(){return S},get META(){return META},newRun,update,choose,redline,genChoices,contractProg,garageCost};
+const API={T,E,W,UP,GARAGE,GUIDE,RIGS,sitesNear,poolAt,EVO,GUNK,CONTRACTS,dump,rollContracts,get S(){return S},get META(){return META},newRun,update,choose,redline,genChoices,contractProg,garageCost};
 globalThis.__SUMP=API;

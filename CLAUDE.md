@@ -4,7 +4,7 @@ Read this, then `STATE.md`, before touching anything.
 
 ## What this is
 
-A one-thumb, portrait, real-time driving action game for phones, played from a link. It is set in Pete's universe "The Sump" (`docs/LORE.md`). The current build is v0.5: source in `src/`, built into one `index.html` of about 145 KB, with no dependencies. What every system does and every number behind it is in `docs/DESIGN.md`.
+A one-thumb, portrait, real-time driving action game for phones, played from a link. It is meant for Pete's universe "The Sump" (`docs/LORE.md`), but **the lore is on hold**: the game currently uses plain placeholder names while the gameplay is locked down. The current build is v0.5: source in `src/`, built into one `index.html` of about 145 KB, with no dependencies. What every system does and every number behind it is in `docs/DESIGN.md`.
 
 ## Stack (frozen; change it only with a new line in DECISIONS.md)
 
@@ -56,13 +56,16 @@ You cannot judge feel, fun, readability or difficulty. The checks gate Pete's pl
 
 Backquote, or a three-finger tap, toggles an overlay (FPS, seed, state, Surge, Heat, enemy count, cargo weight). Its TUNE button opens a panel with a slider for every number in `T` and a button that copies the changed values as JSON. The panel pauses the run and saves nothing; a reload restores the shipped numbers. To keep a tuned value, put it in `src/rules/tunables.js` and re-baseline. The code is `src/view/debug.js`.
 
-## Voice and canon
+## Text: plain placeholders, no lore (for now)
 
-- Canon is in `docs/LORE.md`. Do not invent canon casually. Anything new that has a name goes in DECISIONS.md so Pete can accept or rename it.
-- In-game text is plain, dry and short. Consortium text is corporate euphemism said straight. Re-me text is working-class and wry. No exclamation marks.
-- Every message the game shows comes from one of three voices: the Consortium (teal, euphemism), the Frequency (green, plain speech), or the rig's own status (yellow). A Consortium line that matters is followed by a Frequency translation. Keep that rule.
-- A new proper noun needs a field guide entry (`GUIDE`) written both ways: how the Consortium words it and how the Sump does. `docs/LORE.md` has the vocabulary ladder.
-- Three questions stay open on purpose: where Gunk is, what the Aggregate is, and what the Consortium wants. Hint, never answer.
+Pete took the lore out on 5 December 2026 to judge the gameplay on its own. Until he brings it back:
+
+- Every name says what the thing does: weapons by effect (Chain Lightning, Fire Trail), enemies by behaviour (Swarmer, Chaser, Exploder), rigs by stats (Speedster, Bulldozer). `docs/DESIGN.md` has the full old-to-new map.
+- In-game text is one plain sentence about the mechanic. No setting names, no factions, no voices, no flavour lines. No exclamation marks.
+- A new thing still needs a guide entry (`GUIDE` in `src/rules/text.js`): a name and one line on what it does and what to do about it.
+- Do not add lore back piecemeal. The old text is in `docs/archive/v0.5-lore-text/` and the canon is in `docs/LORE.md`; restoring it is its own task, on Pete's say.
+- Code identifiers still use the old keys (`tick`, `hound`, `ward`, `gunk`, `ledger`). Leave them; renaming them is churn.
+- The art style is untouched and stays that way unless Pete asks. Only the words painted into it changed: the start pad, the ground graffiti and one sprite label.
 
 ## Phone constraints
 

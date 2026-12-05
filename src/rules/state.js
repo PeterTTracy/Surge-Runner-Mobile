@@ -1,4 +1,4 @@
-let META={bank:0,up:{plate:0,engine:0,turret:0,magnet:0,head:0,ins:0},best:{surge:0,out:0},runs:0,muted:false,shake:true,seen:false,ledger:0,rig:'garage',gunk:0,tips:{},fg:{},notes:0};
+let META={bank:0,up:{plate:0,engine:0,turret:0,magnet:0,head:0,ins:0},best:{surge:0,out:0},runs:0,muted:false,shake:true,seen:false,ledger:0,rig:'garage',gunk:0,tips:{},fg:{}};
 let S=null,R=Math.random;
 let FXMAX=420;
 
@@ -38,7 +38,7 @@ function newRun(o){
     shake:0,hitstop:0,flash:0,flashCol:'W',pendingLv:META.up.head|0,choices:null,react:{det:0,tar:0,wire:0,full:0},
     contract:null,over:null,endT:0,cam:{x:0,y:0},hint:0};
   const ci=o.contract!==undefined?o.contract:Math.floor(R()*CONTRACTS.length),c=CONTRACTS[ci];S.contract={k:c.k,n:c.n,pay:c.pay,s:c.s(c.n)};
-  if(!o.demo){banner('GO DEEP','Y');for(let i=0;i<7;i++){const a=-Math.PI/2+(R()-.5)*1.5;spawn('tick',Math.cos(a)*(230+R()*120),Math.sin(a)*(230+R()*120))}}
+  if(!o.demo){banner('GO','Y');for(let i=0;i<7;i++){const a=-Math.PI/2+(R()-.5)*1.5;spawn('tick',Math.cos(a)*(230+R()*120),Math.sin(a)*(230+R()*120))}}
   if(o.demo){const ks=Object.keys(RIGS);S.rk=ks[Math.floor(Math.random()*ks.length)];S.w={arc:2,burner:2,spill:2,mortar:1};S.slots=4;S.wlv=7;S.surge=2.2;S.heat=2.4;S.pendingLv=0;S.up.turret=3}
   return S;
 }
