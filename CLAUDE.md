@@ -48,9 +48,13 @@ You cannot judge feel, fun, readability or difficulty. The checks gate Pete's pl
 - One increment per ask. Name the files you will touch before you edit.
 - Extend, do not rewrite. Rewriting a working system needs Pete's OK and its own session.
 - New numbers go in the tunables tables, never inline.
-- Gameplay randomness uses the seeded `R()`. `Math.random()` is for effects only. A few gameplay paths still break this rule; see STATE.md.
+- Gameplay randomness uses the seeded `R()`. `Math.random()` is for effects only. The golden check replays a run with a different `Math.random()` and fails if the result changes.
 - When a change breaks things, go back to the last green commit and retry smaller. Do not stack fixes on a broken build.
 - Update `STATE.md` at the end of every session. Commit every working change.
+
+## Debug tools
+
+Backquote, or a three-finger tap, toggles an overlay (FPS, seed, state, Surge, Heat, enemy count, cargo weight). Its TUNE button opens a panel with a slider for every number in `T` and a button that copies the changed values as JSON. The panel pauses the run and saves nothing; a reload restores the shipped numbers. To keep a tuned value, put it in `src/rules/tunables.js` and re-baseline. The code is `src/view/debug.js`.
 
 ## Voice and canon
 

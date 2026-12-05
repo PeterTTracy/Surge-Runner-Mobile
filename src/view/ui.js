@@ -176,7 +176,7 @@ cv.addEventListener('pointermove',e=>{const j=UI.stick;if(e.pointerId!==j.id||!S
 function stickUp(e){const j=UI.stick;if(e.pointerId!==j.id)return;j.id=null;if(S&&S.mode==='run')S.input.mag=0}
 cv.addEventListener('pointerup',stickUp);cv.addEventListener('pointercancel',stickUp);
 game.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('touchmove',e=>{if(!$scr.contains(e.target))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(!$scr.contains(e.target)&&!e.target.closest('.dbgsheet'))e.preventDefault()},{passive:false});
 const KM={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 document.addEventListener('keydown',e=>{if(KM[e.code]){UI.keys[e.code]=1;e.preventDefault()}
   if(e.code==='Space'){e.preventDefault();if(UI.shown==='intro')ACT.next();else if(UI.shown==='title')ACT.run();else if(UI.shown==='roll')ACT.go();else redline()}

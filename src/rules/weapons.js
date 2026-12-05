@@ -13,7 +13,7 @@ function stepWeapons(dt){
   if(w.pulse){cd.pulse-=dt;if(cd.pulse<=0){const l=w.pulse,rad=(88+13*l)*(ev.pulse?1.5:1);cd.pulse=2.7-.2*l;ring(r.x,r.y,18,rad,.3,'C',5);if(ev.pulse)ring(r.x,r.y,14,rad,.42,'A',4);
     const pp=poolAt(r.x,r.y);if(pp)poolSet(pp,'charge');
     aoe(r.x,r.y,rad,e=>{hurt(e,7+4*l,'arc');if(ev.pulse)mark(e,'coat');mark(e,'charge');if(!E[e.type].boss){const dx=e.x-r.x,dy=e.y-r.y,d=Math.hypot(dx,dy)||1;e.vx+=dx/d*160;e.vy+=dy/d*160;e.stun=Math.max(e.stun,.2)}});sfx('pulse')}}
-  if(w.burner&&r.sp>70){r.trail+=r.sp*dt;if(r.trail>24){r.trail=0;const l=w.burner,ex=ev.burner?1:0;if(S.zones.length<90)S.zones.push({k:'fire',x:r.x-Math.cos(r.a)*22,y:r.y-Math.sin(r.a)*22,r:17+l*1.5+ex*7,life:1.4+.35*l+ex*1.2,max:1.4+.35*l+ex*1.2,dps:12+6*l,tk:Math.random()*.2,ch:ex})}}
+  if(w.burner&&r.sp>70){r.trail+=r.sp*dt;if(r.trail>24){r.trail=0;const l=w.burner,ex=ev.burner?1:0;if(S.zones.length<90)S.zones.push({k:'fire',x:r.x-Math.cos(r.a)*22,y:r.y-Math.sin(r.a)*22,r:17+l*1.5+ex*7,life:1.4+.35*l+ex*1.2,max:1.4+.35*l+ex*1.2,dps:12+6*l,tk:R()*.2,ch:ex})}}
   if(w.mortar){cd.mortar-=dt;if(cd.mortar<=0){const l=w.mortar;let any=false;
     for(let s=0;s<(l>=3?2:1);s++){let best=null,bn=-1;for(let i=0;i<5;i++){const e=S.en[Math.floor(R()*S.en.length)];if(!e||e.dead||e.passive)continue;const dx=e.x-r.x,dy=e.y-r.y;if(dx*dx+dy*dy>350*350)continue;let c=0;aoe(e.x,e.y,60,()=>c++);if(c>bn){bn=c;best=e}}
       if(best){any=true;S.mort.push({x0:r.x,y0:r.y,x1:best.x+best.vx*.5,y1:best.y+best.vy*.5,t:0,dur:.55,l})}}

@@ -221,6 +221,20 @@ h1,h2,p{margin:0}
 .shop p{font:600 14px/1.2 var(--f-sign);color:var(--dim)}
 .shop .btn{width:auto;min-width:96px;min-height:46px;font-size:18px;flex:none}
 @media (prefers-reduced-motion:reduce){.logo h1,.btn.go,#red.ready,.card{animation:none}}
+/* ---------- debug tools (src/view/debug.js): hidden until opened ---------- */
+.dbg{position:absolute;left:max(8px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 132px);z-index:40;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+.dbg pre{margin:0;padding:6px 8px;background:rgba(0,0,0,.72);border:1px solid var(--seam);color:var(--bone);font:12px/1.35 ui-monospace,Menlo,Consolas,monospace}
+.dbgbtn{min-height:44px;min-width:44px;padding:0 12px;pointer-events:auto;background:rgba(0,0,0,.8);border:2px solid var(--hazard);color:var(--hazard);font:700 14px/1 var(--f-sign);letter-spacing:.08em}
+.dbgsheet{position:absolute;left:0;right:0;bottom:0;height:62%;z-index:41;display:flex;flex-direction:column;gap:8px;background:var(--asphalt);border-top:2px solid var(--hazard);
+  padding:8px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(12px,env(safe-area-inset-left,0px))}
+.dbg[hidden],.dbgsheet[hidden]{display:none}
+.dbghead{display:flex;gap:8px;justify-content:flex-end}
+.dbgout{width:100%;box-sizing:border-box;background:#000;color:var(--bone);border:1px solid var(--seam);font:12px/1.3 ui-monospace,Menlo,Consolas,monospace}
+.dbglist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.dbgrow{display:grid;grid-template-columns:92px 1fr 62px;gap:8px;align-items:center;min-height:44px;font:600 14px/1 var(--f-sign);color:var(--dim)}
+.dbgrow input{width:100%;min-width:0;height:44px;margin:0;accent-color:var(--hazard)}
+.dbgval{text-align:right;font-variant-numeric:tabular-nums}
+.dbgrow.chg,.dbgrow.chg .dbgval{color:var(--hazard)}
 </style>
 </head>
 <body>
@@ -485,8 +499,8 @@ function hurt(e,d,why){
   if(d>=4&&S.texts.length<34)S.texts.push({x:e.x+(Math.random()-.5)*e.r,y:e.y-e.r,s:''+Math.round(d),life:.55,max:.55,col:why==='react'?'Y':why==='ram'?'O':'W',size:why==='react'?19:13,big:0});
   if(e.hp<=0)kill(e);
 }
-function drop(x,y,k,v,spd){if(S.picks.length>=230){const p=S.picks[Math.floor(Math.random()*S.picks.length)];if(p.k===k){p.v+=v;return}}
-  const a=Math.random()*TAU,s=(spd||90)*(.3+Math.random()*.7);S.picks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,k,v,t:0})}
+function drop(x,y,k,v,spd){if(S.picks.length>=230){const p=S.picks[Math.floor(R()*S.picks.length)];if(p.k===k){p.v+=v;return}}
+  const a=R()*TAU,s=(spd||90)*(.3+R()*.7);S.picks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,k,v,t:0})}
 function kill(e){
   const d=E[e.type];e.dead=1;S.kills++;S.combo++;S.comboT=T.comboHold;if(S.combo>S.bestCombo)S.bestCombo=S.combo;
   S.charge=Math.min(1,S.charge+(d.boss?.6:T.chargeKill*(d.xp>2?2:1)));
@@ -567,7 +581,7 @@ function onHeat(n){
 function dump(){
   if(!S||S.state!=='play'||S.over||(S.haul<10&&S.cans<1)||S.dumpCd>0)return false;
   const r=S.rig,n=Math.floor(S.haul/2),m=Math.ceil(S.cans/2),fx=Math.cos(r.a),fy=Math.sin(r.a);S.haul-=n;S.cans-=m;S.dumpCd=1;let left=n;
-  const toss=(k,v)=>{const a=r.a+Math.PI+(Math.random()-.5)*1.2,sp=60+Math.random()*110;S.picks.push({x:r.x-fx*22,y:r.y-fy*22,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,v,t:-6,crate:1})};
+  const toss=(k,v)=>{const a=r.a+Math.PI+(R()-.5)*1.2,sp=60+R()*110;S.picks.push({x:r.x-fx*22,y:r.y-fy*22,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,v,t:-6,crate:1})};
   while(left>0){const v=Math.min(12,left);left-=v;toss('s',v)}
   for(let i=0;i<m;i++)toss('c',1);
   r.vx+=fx*140;r.vy+=fy*140;label(r.x,r.y-28,m?'DUMPED '+m+(m>1?' CANS':' CAN'):'DUMPED '+n,'Y',20);ring(r.x,r.y,10,70,.3,'Y',4);sfx('thump');return true;
@@ -686,7 +700,7 @@ function stepWeapons(dt){
   if(w.pulse){cd.pulse-=dt;if(cd.pulse<=0){const l=w.pulse,rad=(88+13*l)*(ev.pulse?1.5:1);cd.pulse=2.7-.2*l;ring(r.x,r.y,18,rad,.3,'C',5);if(ev.pulse)ring(r.x,r.y,14,rad,.42,'A',4);
     const pp=poolAt(r.x,r.y);if(pp)poolSet(pp,'charge');
     aoe(r.x,r.y,rad,e=>{hurt(e,7+4*l,'arc');if(ev.pulse)mark(e,'coat');mark(e,'charge');if(!E[e.type].boss){const dx=e.x-r.x,dy=e.y-r.y,d=Math.hypot(dx,dy)||1;e.vx+=dx/d*160;e.vy+=dy/d*160;e.stun=Math.max(e.stun,.2)}});sfx('pulse')}}
-  if(w.burner&&r.sp>70){r.trail+=r.sp*dt;if(r.trail>24){r.trail=0;const l=w.burner,ex=ev.burner?1:0;if(S.zones.length<90)S.zones.push({k:'fire',x:r.x-Math.cos(r.a)*22,y:r.y-Math.sin(r.a)*22,r:17+l*1.5+ex*7,life:1.4+.35*l+ex*1.2,max:1.4+.35*l+ex*1.2,dps:12+6*l,tk:Math.random()*.2,ch:ex})}}
+  if(w.burner&&r.sp>70){r.trail+=r.sp*dt;if(r.trail>24){r.trail=0;const l=w.burner,ex=ev.burner?1:0;if(S.zones.length<90)S.zones.push({k:'fire',x:r.x-Math.cos(r.a)*22,y:r.y-Math.sin(r.a)*22,r:17+l*1.5+ex*7,life:1.4+.35*l+ex*1.2,max:1.4+.35*l+ex*1.2,dps:12+6*l,tk:R()*.2,ch:ex})}}
   if(w.mortar){cd.mortar-=dt;if(cd.mortar<=0){const l=w.mortar;let any=false;
     for(let s=0;s<(l>=3?2:1);s++){let best=null,bn=-1;for(let i=0;i<5;i++){const e=S.en[Math.floor(R()*S.en.length)];if(!e||e.dead||e.passive)continue;const dx=e.x-r.x,dy=e.y-r.y;if(dx*dx+dy*dy>350*350)continue;let c=0;aoe(e.x,e.y,60,()=>c++);if(c>bn){bn=c;best=e}}
       if(best){any=true;S.mort.push({x0:r.x,y0:r.y,x1:best.x+best.vx*.5,y1:best.y+best.vy*.5,t:0,dur:.55,l})}}
@@ -1360,7 +1374,7 @@ cv.addEventListener('pointermove',e=>{const j=UI.stick;if(e.pointerId!==j.id||!S
 function stickUp(e){const j=UI.stick;if(e.pointerId!==j.id)return;j.id=null;if(S&&S.mode==='run')S.input.mag=0}
 cv.addEventListener('pointerup',stickUp);cv.addEventListener('pointercancel',stickUp);
 game.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('touchmove',e=>{if(!$scr.contains(e.target))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(!$scr.contains(e.target)&&!e.target.closest('.dbgsheet'))e.preventDefault()},{passive:false});
 const KM={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 document.addEventListener('keydown',e=>{if(KM[e.code]){UI.keys[e.code]=1;e.preventDefault()}
   if(e.code==='Space'){e.preventDefault();if(UI.shown==='intro')ACT.next();else if(UI.shown==='title')ACT.run();else if(UI.shown==='roll')ACT.go();else redline()}
@@ -1371,12 +1385,83 @@ document.addEventListener('keyup',e=>{if(KM[e.code])UI.keys[e.code]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('resize',resize);
 
+/* ---------- debug tools: off by default, cost nothing until opened ---------- */
+// Backquote key or a three-finger tap toggles the overlay. Its TUNE button opens the tuning panel.
+// The panel edits T in place. It never saves, so a reload restores the shipped numbers.
+const DBG={on:false,panel:false,fps:60,acc:0,box:null,txt:null,sheet:null,rows:{},base:Object.assign({},T)};
+function dbgEl(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function dbgBuild(){
+  const box=dbgEl('div','dbg');DBG.txt=dbgEl('pre');
+  const tune=dbgEl('button','dbgbtn','TUNE');tune.addEventListener('click',()=>dbgPanel(!DBG.panel));
+  box.append(DBG.txt,tune);game.append(box);DBG.box=box;
+}
+function dbgToggle(){
+  if(!DBG.box)dbgBuild();
+  DBG.on=!DBG.on;DBG.box.hidden=!DBG.on;DBG.acc=1;
+  if(!DBG.on)dbgPanel(false);
+}
+// Called once per frame from frame(). Does nothing unless the overlay is open; redraws the text four times a second.
+function dbgFrame(raw){
+  if(!DBG.on)return;
+  if(raw>0&&raw<1)DBG.fps+=(1/raw-DBG.fps)*.1;
+  DBG.acc+=raw;if(DBG.acc<.25)return;DBG.acc=0;
+  DBG.txt.textContent=S?
+    'fps    '+DBG.fps.toFixed(0)+'\n'+
+    'seed   '+S.seed+'\n'+
+    'state  '+S.mode+'/'+S.state+'\n'+
+    'surge  '+S.surge.toFixed(2)+'\n'+
+    'heat   '+S.heat.toFixed(2)+'\n'+
+    'enemy  '+S.en.length+'\n'+
+    'cargo  '+Math.round(S.wt*100)+'% ('+S.haul+' scrap, '+S.cans+' cans)'
+    :'fps    '+DBG.fps.toFixed(0);
+}
+function dbgChanged(){const o={};for(const k in DBG.base)if(T[k]!==DBG.base[k])o[k]=T[k];return o}
+function dbgFmt(v){return String(+v.toPrecision(4))}
+function dbgSet(k,v){
+  const d=DBG.base[k];v=Math.abs(v-d)<=1e-9*Math.max(1,Math.abs(d))?d:+v.toPrecision(6);   // snap back to the shipped value; trim float noise
+  T[k]=v;const row=DBG.rows[k];row.val.textContent=dbgFmt(v);row.el.classList.toggle('chg',v!==DBG.base[k]);
+  if(+row.sl.value!==v)row.sl.value=v;
+}
+function dbgBuildPanel(){
+  const sheet=dbgEl('div','dbgsheet');
+  const head=dbgEl('div','dbghead');
+  const copy=dbgEl('button','dbgbtn','COPY CHANGES'),reset=dbgEl('button','dbgbtn','RESET'),close=dbgEl('button','dbgbtn','CLOSE');
+  const out=dbgEl('textarea','dbgout');out.readOnly=true;out.hidden=true;out.rows=3;
+  copy.addEventListener('click',()=>{
+    const json=JSON.stringify(dbgChanged(),null,1);out.value=json;out.hidden=false;
+    const done=()=>{copy.textContent='COPIED';setTimeout(()=>{copy.textContent='COPY CHANGES'},1200)};
+    // The text box stays visible either way, so the values can be copied by hand if the clipboard is blocked.
+    try{navigator.clipboard.writeText(json).then(done,()=>{out.select()})}catch(e){out.select()}
+  });
+  reset.addEventListener('click',()=>{for(const k in DBG.base)dbgSet(k,DBG.base[k]);out.hidden=true});
+  close.addEventListener('click',()=>dbgPanel(false));
+  head.append(copy,reset,close);
+  const list=dbgEl('div','dbglist');
+  for(const k in DBG.base){
+    const d=DBG.base[k];if(typeof d!=='number')continue;
+    // Slider range: zero to three times the shipped value, in steps of a hundredth of it (steps of one for whole numbers of ten or more).
+    const whole=Number.isInteger(d)&&d>=10,step=whole?1:d/100||.01;
+    const el=dbgEl('label','dbgrow'),name=dbgEl('span','dbgname',k),sl=dbgEl('input'),val=dbgEl('span','dbgval',dbgFmt(d));
+    sl.type='range';sl.min=0;sl.max=d?d*3:1;sl.step=step;sl.value=d;
+    sl.addEventListener('input',()=>dbgSet(k,+sl.value));
+    el.append(name,sl,val);list.append(el);DBG.rows[k]={el,sl,val};
+  }
+  sheet.addEventListener('keydown',e=>{if(e.code!=='Backquote')e.stopPropagation()});   // arrow keys move the sliders, not the rig
+  sheet.append(head,out,list);game.append(sheet);DBG.sheet=sheet;
+}
+function dbgPanel(open){
+  if(open&&!DBG.sheet)dbgBuildPanel();
+  DBG.panel=open;if(DBG.sheet)DBG.sheet.hidden=!open;
+  if(open)pause();          // sliders need the thumb, so the run waits
+}
+document.addEventListener('keydown',e=>{if(e.code==='Backquote'){e.preventDefault();dbgToggle()}});
+document.addEventListener('touchstart',e=>{if(e.touches.length===3)dbgToggle()},{passive:true});
 let last=0;
 function frame(ts){
   const raw=(ts-last)/1000||0,dt=Math.min(.034,raw);last=ts;
   if(S){
     if(S.mode==='run'&&UI.stick.id===null&&S.state==='play'){let x=0,y=0;for(const k in UI.keys)if(UI.keys[k]){x+=KM[k][0];y+=KM[k][1]}const m=Math.hypot(x,y);if(m){S.input.x=x/m;S.input.y=y/m;S.input.mag=1}else S.input.mag=0}
-    update(dt);music();render();hud(dt);
+    update(dt);music();render();hud(dt);dbgFrame(raw);
     if(S.mode==='run'){if(S.state==='levelup'&&UI.shown!=='lv'){UI.stick.id=null;S.input.mag=0;vLevel()}
       if(S.state==='over'&&UI.overFor!==S){UI.overFor=S;saveMeta();vOver()}}
     // drop detail if a phone is struggling
@@ -1386,7 +1471,7 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 function boot(){resize();startDemo();if(META.intro)vTitle();else{UI.ip=0;vIntro()}try{document.fonts&&document.fonts.load('30px "Rubik Spray Paint"');document.fonts&&document.fonts.load('20px "Saira Stencil One"')}catch(e){}requestAnimationFrame(frame)}
-API.view={V,UI,startRun,ACT};
+API.view={V,UI,startRun,ACT,DBG,dbgToggle,dbgPanel};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot();
 })();
 </script>

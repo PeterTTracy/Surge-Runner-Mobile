@@ -4,7 +4,7 @@ A one-thumb driving action game for phones, set in The Sump. Drive in, fill the 
 
 ## Play it
 
-Open `index.html` in a browser, or serve the folder (`npm run serve`) and open it on a phone on the same network. Drag to drive. Keyboard: arrows or WASD, Space for Redline, Q to dump cargo, P to pause.
+Open `index.html` in a browser, or serve the folder (`npm run serve`) and open it on a phone on the same network. Drag to drive. Keyboard: arrows or WASD, Space for Redline, Q to dump cargo, P to pause. Backquote (or a three-finger tap) opens the debug overlay and tuning panel.
 
 ## Work on it
 

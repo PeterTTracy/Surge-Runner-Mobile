@@ -14,8 +14,8 @@ function hurt(e,d,why){
   if(d>=4&&S.texts.length<34)S.texts.push({x:e.x+(Math.random()-.5)*e.r,y:e.y-e.r,s:''+Math.round(d),life:.55,max:.55,col:why==='react'?'Y':why==='ram'?'O':'W',size:why==='react'?19:13,big:0});
   if(e.hp<=0)kill(e);
 }
-function drop(x,y,k,v,spd){if(S.picks.length>=230){const p=S.picks[Math.floor(Math.random()*S.picks.length)];if(p.k===k){p.v+=v;return}}
-  const a=Math.random()*TAU,s=(spd||90)*(.3+Math.random()*.7);S.picks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,k,v,t:0})}
+function drop(x,y,k,v,spd){if(S.picks.length>=230){const p=S.picks[Math.floor(R()*S.picks.length)];if(p.k===k){p.v+=v;return}}
+  const a=R()*TAU,s=(spd||90)*(.3+R()*.7);S.picks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,k,v,t:0})}
 function kill(e){
   const d=E[e.type];e.dead=1;S.kills++;S.combo++;S.comboT=T.comboHold;if(S.combo>S.bestCombo)S.bestCombo=S.combo;
   S.charge=Math.min(1,S.charge+(d.boss?.6:T.chargeKill*(d.xp>2?2:1)));

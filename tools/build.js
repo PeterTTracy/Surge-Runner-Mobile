@@ -8,7 +8,7 @@ const ROOT=path.join(__dirname,'..'),SRC=path.join(ROOT,'src'),OUT=path.join(ROO
 // RULES: no DOM, runs headless in Node. Order matters.
 const RULES=['base','tunables','text','state','world','enemies','rig','threats','weapons','sites','run'];
 // VIEW: everything after the headless cut.
-const VIEW=['base','sound','art','render','ui','loop'];
+const VIEW=['base','sound','art','render','ui','debug','loop'];
 const read=f=>fs.readFileSync(path.join(SRC,f),'utf8');
 const files=[...RULES.map(n=>'rules/'+n+'.js'),...VIEW.map(n=>'view/'+n+'.js')];
 // Every file under src/rules and src/view must be listed, so a new file cannot be silently left out.
