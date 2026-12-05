@@ -38,29 +38,30 @@ function kill(e){
   S.shake+=big?.5:.1;if(big)S.hitstop=Math.max(S.hitstop,.05);
   sfx(big?'boom':'kill');
   if(d.boss){S.bossDone[e.type]=2;S.boss=null;S.shake+=1.2;S.flash=.8;S.flashCol=d.col;S.hitstop=.18;
-    banner(e.type==='super'?'DESK CLEARED':'AGGREGATE DOWN',d.col);burst(e.x,e.y,'Y',40,420,14,.9);ring(e.x,e.y,20,300,.6,'W',8);
-    toast(e.type==='super'?'The Superintendent has left the building. Take the copper.':'Whatever it was, it came apart. That glow is Aggregate Extract.','warn',4)}
-  if(S.combo===25||S.combo===60||S.combo===120||S.combo===200)toast(FREQ[Math.floor(R()*FREQ.length)],'',3.2,'THE FREQUENCY · CHAIN ×'+S.combo);
+    banner(e.type==='super'?'HEAT BOSS DOWN':'SURGE BOSS DOWN',d.col);burst(e.x,e.y,'Y',40,420,14,.9);ring(e.x,e.y,20,300,.6,'W',8);
+    toast('Boss destroyed. Collect the fuel cans it dropped.','warn',4)}
+  if(S.combo===25||S.combo===60||S.combo===120||S.combo===200){R();toast('Kill chain ×'+S.combo+'. Keep it going.','',3.2,'CHAIN')}   // R() used to pick a radio line; the draw stays so replays are unchanged
+  
 }
 function mark(e,k,np){if(e.dead)return;e[k]=T.markT;S.rq.push(e);if(!np&&k!=='coat'){const p=poolAt(e.x,e.y);if(p)poolSet(p,k)}}
 function provoke(e){for(const o of S.en){if(o.passive&&Math.hypot(o.x-e.x,o.y-e.y)<460){o.passive=0;o.st=1}}
-  addHeat(.34);if(S.mode==='run')toast('That was Consortium property. They noticed. Heat is up.','',2.8,'THE FREQUENCY · 88.8')}
+  addHeat(.34);if(S.mode==='run')toast('You attacked Security. Heat is up.','',2.8,'TIP')}
 function aoe(x,y,rad,fn){for(const e of S.en){if(e.dead||e.passive)continue;const dx=e.x-x,dy=e.y-y,rr=rad+e.r;if(dx*dx+dy*dy<rr*rr)fn(e)}}
 function react(e){
   const pw=T.reactBase+T.reactPer*S.wlv,x=e.x,y=e.y;
   if(e.hot>0&&e.charge>0&&e.coat>0&&e.detCd<=0&&S.fullCd<=0){e.detCd=.9;S.fullCd=.7;e.hot=e.charge=e.coat=0;S.react.full++;
     aoe(x,y,185,o=>hurt(o,pw*3,'react'));ring(x,y,20,200,.5,'A',9);ring(x,y,10,150,.4,'W',5);burst(x,y,'A',34,460,15,.8);burst(x,y,'C',14,380,10,.6);burst(x,y,'V',14,380,10,.6);
-    S.shake+=1.1;S.flash=.55;S.flashCol='A';S.hitstop=.13;banner('FULL REMEDIATION','A');sfx('full');vib(60);return}
+    S.shake+=1.1;S.flash=.55;S.flashCol='A';S.hitstop=.13;banner('MEGA BLAST','A');sfx('full');vib(60);return}
   if(e.hot>0&&e.charge>0&&e.detCd<=0){e.detCd=.9;e.hot=e.charge=0;S.react.det++;
     aoe(x,y,88,o=>hurt(o,pw,'react'));ring(x,y,10,100,.3,'V',6);ring(x,y,6,70,.22,'C',3);burst(x,y,'V',16,340,12,.5);burst(x,y,'C',8,300,8,.4);
-    S.shake+=.45;S.hitstop=Math.max(S.hitstop,.04);label(x,y-24,'DETONATION','V',20);sfx('boom');return}
+    S.shake+=.45;S.hitstop=Math.max(S.hitstop,.04);label(x,y-24,'EXPLOSION','V',20);sfx('boom');return}
   if(e.coat>0&&e.hot>0&&e.tarCd<=0){e.tarCd=2.6;e.coat=0;S.react.tar++;
     if(S.zones.length<90)S.zones.push({k:'tar',x,y,r:60,life:3.2,max:3.2,dps:pw*.7,tk:0});
-    burst(x,y,'V',12,220,12,.6);ring(x,y,10,70,.3,'V',4);label(x,y-24,'TAR FIRE','V',20);sfx('fire');return}
+    burst(x,y,'V',12,220,12,.6);ring(x,y,10,70,.3,'V',4);label(x,y-24,'FIRE PATCH','V',20);sfx('fire');return}
   if(e.coat>0&&e.charge>0&&e.wireCd<=0){e.wireCd=2.6;S.react.wire++;let n=0;
     for(const o of S.en){if(o===e||o.dead||o.coat<=0||n>=7)continue;const dx=o.x-x,dy=o.y-y;if(dx*dx+dy*dy>230*230)continue;n++;
       bolt(x,y,o.x,o.y,'C');o.wireCd=2.6;o.stun=Math.max(o.stun,.9);o.charge=T.markT;hurt(o,pw*.5,'react');if(!o.dead&&o.hot>0)S.rq.push(o)}
-    e.stun=Math.max(e.stun,.9);hurt(e,pw*.5,'react');ring(x,y,6,60,.25,'C',4);burst(x,y,'C',10,260,9,.4);label(x,y-24,'LIVE WIRE','C',20);sfx('zap')}
+    e.stun=Math.max(e.stun,.9);hurt(e,pw*.5,'react');ring(x,y,6,60,.25,'C',4);burst(x,y,'C',10,260,9,.4);label(x,y-24,'CHAIN STUN','C',20);sfx('zap')}
 }
 function processReacts(){let n=0;while(S.rq.length&&n++<40){const e=S.rq.shift();if(!e.dead)react(e)}S.rq.length=0}
 

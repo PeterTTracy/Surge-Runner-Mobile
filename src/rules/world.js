@@ -14,8 +14,8 @@ function poolAt(x,y){const cx=Math.floor(x/CELL),cy=Math.floor(y/CELL);
   return null}
 function poolSet(p,k){
   if(!p||(p.coolT||0)>S.t)return;
-  if(k==='hot'){if((p.fireT||0)>S.t)return;p.fireT=S.t+5;burst(p.x,p.y,'V',14,240,13,.6);sfx('fire');tip('poolfire','Slick burns. Lure them through a pool, then light it.','warn',4)}
-  else if(k==='charge'){if((p.liveT||0)>S.t)return;p.liveT=S.t+4;burst(p.x,p.y,'C',12,240,10,.5);sfx('zap');tip('poollive','Slick carries a charge. Anything standing in a live pool is stuck there.','warn',4)}
+  if(k==='hot'){if((p.fireT||0)>S.t)return;p.fireT=S.t+5;burst(p.x,p.y,'V',14,240,13,.6);sfx('fire');tip('poolfire','Slime pools burn. Lure enemies through a pool, then set it on fire.','warn',4)}
+  else if(k==='charge'){if((p.liveT||0)>S.t)return;p.liveT=S.t+4;burst(p.x,p.y,'C',12,240,10,.5);sfx('zap');tip('poollive','Slime pools carry a charge. Anything standing in an electrified pool is stunned.','warn',4)}
   else return;
   if(S.apools.indexOf(p)<0)S.apools.push(p);
 }
@@ -24,7 +24,7 @@ function stepPools(dt){
   for(let i=S.apools.length-1;i>=0;i--){const p=S.apools[i],f=(p.fireT||0)>S.t,l=(p.liveT||0)>S.t;
     if(f&&l){p.fireT=p.liveT=0;p.coolT=S.t+10;S.react.det++;S.apools.splice(i,1);
       aoe(p.x,p.y,p.r*1.9,o=>hurt(o,pw*1.8,'react'));ring(p.x,p.y,20,p.r*2.2,.45,'V',8);ring(p.x,p.y,10,p.r*1.6,.35,'C',5);burst(p.x,p.y,'V',26,420,15,.7);burst(p.x,p.y,'C',14,380,11,.6);
-      S.shake+=.9;S.flash=Math.max(S.flash,.4);S.flashCol='V';S.hitstop=Math.max(S.hitstop,.08);label(p.x,p.y-30,'POOL DETONATION','V',24);sfx('full');continue}
+      S.shake+=.9;S.flash=Math.max(S.flash,.4);S.flashCol='V';S.hitstop=Math.max(S.hitstop,.08);label(p.x,p.y-30,'POOL EXPLOSION','V',24);sfx('full');continue}
     if(!f&&!l){p.coolT=S.t+5;S.apools.splice(i,1);continue}
     p.tk=(p.tk||0)-dt;if(p.tk>0)continue;p.tk=.25;
     aoe(p.x,p.y,p.r*1.15,e=>{if(f){hurt(e,(12+S.wlv*1.5)*.25,'dot');if(!e.dead)mark(e,'hot',1)}if(l&&!e.dead){hurt(e,(7+S.wlv)*.25,'dot');if(!e.dead){e.stun=Math.max(e.stun,.3);mark(e,'charge',1)}}})}

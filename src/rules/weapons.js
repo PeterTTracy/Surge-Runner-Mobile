@@ -52,8 +52,8 @@ function stepPicks(dt){
     if(d<T.rigR+8&&p.t>0&&!S.over){S.picks.splice(i,1);S.pickN=Math.min(14,S.pickN+1);
       if(p.k==='x'){addXp(p.v);sfx('pick',S.pickN)}
       else if(p.k==='s'){S.haul+=p.v;S.texts.push({x:r.x+(Math.random()-.5)*20,y:r.y-20,s:'+'+p.v,life:.6,max:.6,col:'Y',size:14,big:0});sfx('coin')}
-      else if(p.k==='c'){S.cans+=p.v;S.texts.push({x:r.x+(Math.random()-.5)*20,y:r.y-24,s:'+'+p.v+(p.v>1?' CANS':' CAN'),life:.8,max:.8,col:'A',size:16,big:0});sfx('coin');tip('can','Slick canisters. This is what sells. They are heavy, and they go down with the rig.','',4.5,'THE FREQUENCY · 88.8')}
-      else if(p.k==='g'){S.gunk=1;label(r.x,r.y-30,'STAMPED PART','Y',22);ring(r.x,r.y,10,120,.5,'Y',6);S.flash=.3;S.flashCol='Y';sfx('extract');toast("A part stamped with Gunk's mark. It only counts if you get it home.",'warn',4.5)}
+      else if(p.k==='c'){S.cans+=p.v;S.texts.push({x:r.x+(Math.random()-.5)*20,y:r.y-24,s:'+'+p.v+(p.v>1?' CANS':' CAN'),life:.8,max:.8,col:'A',size:16,big:0});sfx('coin');tip('can','Fuel cans. Worth 20 scrap each if you extract. They are heavy, and you lose them all if you lose the rig.','',4.5,'TIP')}
+      else if(p.k==='g'){S.gunk=1;label(r.x,r.y-30,'COLLECTIBLE','Y',22);ring(r.x,r.y,10,120,.5,'Y',6);S.flash=.3;S.flashCol='Y';sfx('extract');toast('A collectible. It only counts if you extract with it.','warn',4.5)}
       else{const h=Math.min(p.v*(S.rk==='garage'?1.6:1),r.max-r.hull);r.hull+=h;if(h>=1)label(r.x,r.y-26,'+'+Math.round(h)+' HULL','A',18);ring(r.x,r.y,10,60,.3,'A',4);sfx('heal')}
       continue}
     if(d>1300)S.picks.splice(i,1)}

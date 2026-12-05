@@ -4,6 +4,10 @@
 
 v0.5. On top of the v0.3 "depth update" and v0.4 "legibility update", it makes Slick canisters the cargo that sells and renames CARS to WARD. Playable end to end. It is in source control at `PeterTTracy/Surge-Runner-Mobile`. The source is split into `src/` and built into `index.html` by `tools/build.js`; the first build was byte-identical to the v0.5 handoff, so nothing about the game changed.
 
+## Lore is on hold
+
+All in-game lore is out and every name is a plain placeholder (Chain Lightning, Swarmer, Speedster, Exit). Mechanics, numbers and art are unchanged. The names used below are the old ones; `docs/DESIGN.md` has the map. The old text is in `docs/archive/v0.5-lore-text/`.
+
 ## What is in the game
 
 - Driving with drift, ramming, a roof gun, Redline boost.
@@ -16,12 +20,12 @@ v0.5. On top of the v0.3 "depth update" and v0.4 "legibility update", it makes S
 - Rival Collective rigs that drain pumps and can be wrecked at a Ledger cost.
 - WARD (the Consortium's machines) and wildlife as separate threats.
 - Bosses: the Superintendent (Heat 4) and the Aggregate (Surge 6).
-- Explaining the world: four Consortium public notices that arrive one at a time on the results screen (after runs 1, 2, 4 and 6) and collect under "Public notices" on the title, a 30-entry field guide that fills in on first contact, name tags on first sight, and two voices (Consortium in teal, the Frequency in green).
+- Explaining the game: a 23-entry guide of plain one-liners that fills in on first contact, name tags on first sight, and one-off tips.
 - Between runs: four faction rigs unlocked by Ledger, a choice of two contracts, six permanent garage upgrades, the Board, and Gunk's trail (ten parts).
 
 ## Never checked by a person
 
-- Whether the public notices land as breadcrumbs between runs, whether the field guide gets read, and whether canister weight is tense or just slow. v0.4 and v0.5 have not been played by anyone.
+- Whether the placeholder names make the mechanics clear, whether the guide gets read, and whether canister weight is tense or just slow. v0.4 and v0.5 have not been played by anyone.
 - Feel and difficulty of everything added in v0.3. Nine systems landed on bot testing alone. Pete has played v0.2 and v0.3 and liked both, but has not given tuning notes yet.
 - The display fonts. The test browser could not reach Google Fonts, so every screenshot used fallbacks.
 - Sound, haptics, and frame rate on a real mid-range phone.

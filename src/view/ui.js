@@ -11,21 +11,21 @@ function hud(dt){
   const hb=Math.round((S.heat%1)*100)+'%';if(UI.last.hb!==hb){UI.last.hb=hb;$('heatbar').style.width=hb}
   const wv=Math.round(S.wt*20)*5+'%';if(UI.last.wv!==wv){UI.last.wv=wv;$('wtbar').style.width=wv;$('cargo').classList.toggle('heavy',S.wt>=.6)}
   const dv=S.haul>=20||S.cans>0;if(UI.last.dv!==dv){UI.last.dv=dv;$('dump').hidden=!dv}
-  {const q=S.ramp;set('hold',q.hot?(Math.hypot(q.x-r.x,q.y-r.y)<T.holdR?'LIFT IN '+Math.ceil(q.left):'GET BACK IN THE RING'):'')}
+  {const q=S.ramp;set('hold',q.hot?(Math.hypot(q.x-r.x,q.y-r.y)<T.holdR?'EXTRACT IN '+Math.ceil(q.left):'GET BACK IN THE RING'):'')}
   const sw=Math.round((S.surge-lv)*100)+'%';if(UI.last.sw!==sw){UI.last.sw=sw;$('surgebar').style.width=sw}
   const cp=Math.min(S.contract.n,contractProg()),ct='Contract: '+S.contract.s+' · '+cp+'/'+S.contract.n+' · +'+S.contract.pay;if(UI.last.ct!==ct){UI.last.ct=ct;$('contract').textContent=ct;$('contract').classList.toggle('done',cp>=S.contract.n)}
   const cb=S.combo>=5?'×'+S.combo:'';if(UI.last.cb!==cb){UI.last.cb=cb;const el=$('combo');el.textContent=cb;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
   const b=S.boss&&!S.boss.dead?S.boss:null;if($('boss').hidden!==!b)$('boss').hidden=!b;if(b){set('bossn',E[b.type].name);$('bossb').style.width=Math.max(0,b.hp/b.max*100)+'%'}
-  const ch=Math.round(S.charge*50)/50;if(UI.last.ch!==ch){UI.last.ch=ch;const el=$('red');el.style.setProperty('--c',r.red>0?r.red/T.redTime:ch);el.classList.toggle('ready',ch>=1&&r.red<=0);if(ch>=1&&!META.seenRed&&S.t>3){META.seenRed=true;toast('Redline is ready. Hit the button and plough through them.','warn',3.4)}}
+  const ch=Math.round(S.charge*50)/50;if(UI.last.ch!==ch){UI.last.ch=ch;const el=$('red');el.style.setProperty('--c',r.red>0?r.red/T.redTime:ch);el.classList.toggle('ready',ch>=1&&r.red<=0);if(ch>=1&&!META.seenRed&&S.t>3){META.seenRed=true;toast('Boost is ready. Hit the button: two seconds of speed, and nothing can hurt you.','warn',3.4)}}
   if(r.red>0)$('red').style.setProperty('--c',r.red/T.redTime);
   if(UI.last.bv!==S.buildV){UI.last.bv=S.buildV;let h='';for(const k in S.w)h+=S.evo[k]?`<span class="E">${EVO[k].name}</span>`:`<span class="${W[k].s}">${W[k].name} ${S.w[k]}</span>`;$('build').innerHTML=h}
   UI.toastT-=dt;if(UI.toastT<=0&&S.toasts.length){const q=S.toasts.shift(),el=$('toast');el.className='on '+q.cls;el.innerHTML=(q.small?'<small></small>':'')+'<span></span>';if(q.small)el.firstChild.textContent=q.small;el.lastChild.textContent=q.s;UI.toastT=q.dur;UI.toastOn=true}
   else if(UI.toastT<=.3&&UI.toastOn){UI.toastOn=false;$('toast').classList.remove('on')}
   if(S.banner){const el=$('banner');el.textContent=S.banner.s;el.style.color=rgb(S.banner.col,1);el.classList.remove('on');void el.offsetWidth;el.classList.add('on');S.banner=null}
   // first-run pointers
-  if(!META.seen&&S.state==='play'){if(S.hint===0&&S.t>.6){S.hint=1;toast('Drag anywhere to drive. Hit the small ones at speed.','',4,'THE FREQUENCY · 88.8')}
-    else if(S.hint===1&&S.t>14){S.hint=2;toast('Park on a pump to siphon it. Park on the Ramp to call the lift, then hold it.','',5,'THE FREQUENCY · 88.8')}
-    else if(S.hint===2&&S.t>30){S.hint=3;META.seen=true;saveMeta();toast('Lose the rig and you keep a fifth of the scrap and none of the canisters. Know when to leave.','',5,'THE FREQUENCY · 88.8')}}
+  if(!META.seen&&S.state==='play'){if(S.hint===0&&S.t>.6){S.hint=1;toast('Drag anywhere to drive. Ram small enemies at speed.','',4,'TIP')}
+    else if(S.hint===1&&S.t>14){S.hint=2;toast('Park on a pump to drain it. Park on the Exit to call extraction, then stay in the ring.','',5,'TIP')}
+    else if(S.hint===2&&S.t>30){S.hint=3;META.seen=true;saveMeta();toast('Lose the rig and you keep a fifth of the scrap and none of the fuel cans. Know when to leave.','',5,'TIP')}}
 }
 const ICON={
   arc:'<path d="M34 4 14 32h12l-6 22 22-30H30z" fill="currentColor"/>',
@@ -45,103 +45,93 @@ const pips=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="
 function show(name,html,cls){const keep=name&&name===UI.shown?$scr.scrollTop:0;UI.shown=name;$scr.hidden=!name;$scr.className=cls||'';$scr.innerHTML=name?`<div class="in">${html}</div>`:'';if(name)$scr.scrollTop=keep}
 const rigImg=k=>`<img src="${RIGURL[k]}" alt="" width="96" height="64">`;
 const pct=v=>Math.round(v*100)+'%';
-function discover(k){const g=GUIDE[k];if(!g||META.fg[k])return;META.fg[k]=1;UI.tags[k]=S.t+7;if(S.toasts.length<7)S.toasts.push({s:g.tip||g.we,cls:'',dur:3.4,small:'FIELD GUIDE · '+g.name.toUpperCase()});saveMeta()}
+function discover(k){const g=GUIDE[k];if(!g||META.fg[k])return;META.fg[k]=1;UI.tags[k]=S.t+7;if(S.toasts.length<7)S.toasts.push({s:g.tip,cls:'',dur:3.4,small:'NEW · '+g.name.toUpperCase()});saveMeta()}
 function guideCount(){let n=0,t=0;for(const k in GUIDE){t++;if(GUIDE[k].sec==='word'||META.fg[k])n++}return[n,t]}
 function thumb(k){const src=k==='rival'?SP.rigs.rival:SP[k];if(!src||!src.toDataURL)return'';UI.th=UI.th||{};if(UI.th[k]===undefined){try{UI.th[k]=src.toDataURL()}catch(e){UI.th[k]=''}}return UI.th[k]?`<img src="${UI.th[k]}" alt="">`:''}
-// Public notices arrive one at a time, after a run, not as a cold open. noticeDue() hands out the next one when enough runs are done.
-const noticeHtml=i=>`<div class="crumb"><div class="notice"><span>Promethex Fuel Systems Consortium</span><b>Public notice ${i+1} of ${INTRO.length}</b><p>${esc(INTRO[i].they)}</p></div><div class="wesay"><span>What that means</span><p>${esc(INTRO[i].we)}</p></div></div>`;
-function noticeDue(){const i=META.notes|0;if(i>=INTRO.length||META.runs<INTRO[i].at)return -1;META.notes=i+1;saveMeta();return i}
-function vNotices(){
-  const n=Math.min(META.notes|0,INTRO.length);let h='';for(let i=0;i<n;i++)h+=noticeHtml(i);
-  show('notices',`<span class="corpline">Public notices · ${n} of ${INTRO.length}</span><h2 class="hd">What they told us</h2>${h}${n<INTRO.length?'<p class="small note">More turn up as you keep running.</p>':''}<button class="btn" data-a="title">Back</button>`,'dim');
-}
 function vGuide(){
   const[n,t]=guideCount();let h='';
-  for(const[sec,title]of[['word','Words you will hear'],['zone','The zone'],['ward','The Consortium'],['place','Places and things']]){h+=`<h2 class="hd sm">${title}</h2><div class="fgl">`;
+  for(const[sec,title]of[['word','Basics'],['zone','Creatures · come with the Surge'],['ward','Security · comes with Heat'],['place','Places and pickups']]){h+=`<h2 class="hd sm">${title}</h2><div class="fgl">`;
     for(const k in GUIDE){const g=GUIDE[k];if(g.sec!==sec)continue;
-      h+=sec==='word'||META.fg[k]?`<div class="fg ${sec}">${thumb(k)}<div><strong>${esc(g.name)}</strong><p class="they"><b>They say</b>${esc(g.they)}</p><p class="we"><b>We say</b>${esc(g.we)}</p>${g.tip?`<p class="tipl"><b>Do</b>${esc(g.tip)}</p>`:''}</div></div>`:`<div class="fg no"><div><strong>Not met yet</strong></div></div>`}
+      h+=sec==='word'||META.fg[k]?`<div class="fg ${sec}">${thumb(k)}<div><strong>${esc(g.name)}</strong><p class="tipl">${esc(g.tip)}</p></div></div>`:`<div class="fg no"><div><strong>Not met yet</strong></div></div>`}
     h+='</div>'}
-  show('guide',`<span class="corpline">Field guide · ${n} of ${t}</span><h2 class="hd">What things are</h2><p class="small note">Teal is how the Consortium words it. Green is how the Sump does. Entries fill in as you meet things out there.</p>${h}<button class="btn" data-a="title">Back</button>`,'dim');
+  show('guide',`<span class="corpline">Guide · ${n} of ${t}</span><h2 class="hd">What things do</h2><p class="small note">Entries fill in the first time you meet something in a run.</p>${h}<button class="btn" data-a="title">Back</button>`,'dim');
 }
 function vTitle(){
   const b=META.best;
-  show('title',`<div class="logo"><span class="corpline">Promethex Consortium · Residual Zone</span><h1>The<br>Sump</h1><h2>SURGE RUNNER</h2></div>
+  show('title',`<div class="logo"><span class="corpline">Gameplay prototype · placeholder names</span><h1>Surge<br>Runner</h1></div>
   <div class="spacer"></div>
-  <p class="pitch">Drive in. Fill the tank. Get out before the Surge does.</p>
-  <button class="btn go" data-a="run">Go deep</button>
-  <div class="row"><button class="btn ghost" data-a="garage">Garage · <b>${META.bank}</b></button><button class="btn ghost" data-a="board">Board · <b>${META.ledger|0}</b></button></div>
-  <div class="row"><button class="btn ghost" data-a="how">How to run</button><button class="btn ghost" data-a="guide">Guide · <b>${guideCount()[0]}/${guideCount()[1]}</b></button></div>
-  ${META.notes?`<button class="linkbtn" data-a="notices">Public notices · ${Math.min(META.notes,INTRO.length)}/${INTRO.length}</button>`:''}
-  <p class="small">${META.runs?`Runs ${META.runs} · Deepest Surge ${b.surge} · Best haul out ${b.out} · Gunk's trail ${META.gunk}/${GUNK.length}`:'One thumb drives. Three minutes a run.'}</p>`,'title');
+  <p class="pitch">Drive in. Grab the loot. Get out before the Surge gets you.</p>
+  <button class="btn go" data-a="run">Start run</button>
+  <div class="row"><button class="btn ghost" data-a="garage">Upgrades · <b>${META.bank}</b></button><button class="btn ghost" data-a="board">Progress · <b>${META.ledger|0}</b></button></div>
+  <div class="row"><button class="btn ghost" data-a="how">How to play</button><button class="btn ghost" data-a="guide">Guide · <b>${guideCount()[0]}/${guideCount()[1]}</b></button></div>
+  <p class="small">${META.runs?`Runs ${META.runs} · Highest Surge ${b.surge} · Best haul ${b.out} · Collectibles ${META.gunk}/${GUNK.length}`:'One thumb drives. Three minutes a run.'}</p>`,'title');
 }
 function vHow(){
-  show('how',`<h2 class="hd">How to run</h2><div class="how">
-  <div><b>WHO IS TALKING.</b> <span class="A">Green</span> messages are the Frequency, the Sump's radio. <span style="color:var(--corp)">Teal</span> messages are the Consortium. Believe the green.</div>
-  <div><b>DRIVE.</b> Drag anywhere. The rig follows your thumb. Hit small things at speed and they pop. Hit them slow and they bite.</div>
-  <div><b>MUTATE.</b> Green Slick fills the tank. Every fill, the rig takes on a strain. Four slots, no take-backs. Take one to level 5 with the right second strain aboard and it takes a final form.</div>
-  <div><b>REACT.</b> <span class="V">Hot</span> + <span class="C">Charged</span> detonates. <span class="A">Coated</span> + <span class="V">Hot</span> is a Tar Fire. <span class="A">Coated</span> + <span class="C">Charged</span> is a Live Wire. All three is a Full Remediation. The Slick pools on the road burn and carry a charge too.</div>
-  <div><b>TWO CLOCKS.</b> The <span class="A">Surge</span> rises with time and with everything you drain. It brings the wildlife and multiplies your haul. <span style="color:var(--corp)">Heat</span> rises when you take what is the Consortium's. Under Heat 1 their patrols leave you alone.</div>
-  <div><b>SITES.</b> Sites pay in Slick canisters, and canisters are what sells. Pumps are quick. Tank farms give a free mutation but eat the rig unless you carry Amorphous. The Stack is far, guarded, and worth it.</div>
-  <div><b>CARGO.</b> Canisters are heavy and scrap adds up. A full bed slows the rig and loosens the steering. DUMP drops half and gives you a kick.</div>
-  <div><b>OTHER RIGS.</b> Collective rigs drain pumps too. Ram one until it breaks and its haul is yours, and your Ledger burns.</div>
-  <div><b>GET OUT.</b> Park on the Ramp to call the lift, then stay in the ring for 12 seconds while everything comes for you. Lose the rig and you keep a fifth of the scrap and none of the canisters.</div>
-  <div><b>REDLINE.</b> Kills charge the button. Hit it and nothing can touch you for two seconds.</div>
-  <div><b>LEDGER.</b> Getting out earns standing. Standing gets you lent better rigs.</div></div>
+  show('how',`<h2 class="hd">How to play</h2><div class="how">
+  <div><b>DRIVE.</b> Drag anywhere. The rig follows your thumb. Ram small enemies at speed and they die. Hit them slowly and they hurt you. The roof gun fires on its own.</div>
+  <div><b>LEVEL UP.</b> Green XP globs fill the bar. Every full bar is a pick of one upgrade. You can hold four weapons and picks are permanent. A weapon at level 5, with a weapon of its partner element aboard, can take a final form.</div>
+  <div><b>ELEMENTS.</b> Each weapon marks enemies. <span class="C">Electric</span> leaves them Shocked (they take 20% more damage). <span class="V">Fire</span> leaves them Burning. <span class="A">Slime</span> leaves them Slimed (20% slower).</div>
+  <div><b>REACTIONS.</b> Two marks on one enemy react. <span class="V">Burning</span> + <span class="C">Shocked</span> is an Explosion. <span class="A">Slimed</span> + <span class="V">Burning</span> is a Fire Patch. <span class="A">Slimed</span> + <span class="C">Shocked</span> is a Chain Stun. All three is a Mega Blast. Slime pools on the road burn and carry a charge too.</div>
+  <div><b>TWO CLOCKS.</b> <span class="A">Surge</span> is the danger level. It rises with time and with every site you drain, brings more creatures, and multiplies your haul. <span style="color:var(--corp)">Heat</span> is the Security alert level. It rises when you drain sites or attack Security. Under Heat 1 patrols leave you alone.</div>
+  <div><b>SITES.</b> Sites pay in fuel cans, worth 20 scrap each. Pumps are quick. Toxic Tanks give a free upgrade but damage the rig unless you carry a Slime weapon. The Stronghold is far, guarded, and pays the most.</div>
+  <div><b>CARGO.</b> Fuel cans are heavy and scrap adds up. A full load slows the rig and loosens the steering. DUMP drops half and gives a burst of speed.</div>
+  <div><b>RIVALS.</b> Rival rigs drain pumps too. Ram one until it breaks to take its haul, at a cost of 2 Reputation.</div>
+  <div><b>EXTRACT.</b> Park on the Exit to call extraction, then stay in the ring for 12 seconds while everything comes for you. Lose the rig and you keep a fifth of the scrap and none of the fuel cans.</div>
+  <div><b>BOOST.</b> Kills charge the button. Hit it for two seconds of speed in which nothing can hurt you and you ram four times as hard.</div>
+  <div><b>REPUTATION.</b> Extracting and finishing contracts earns Reputation. Reputation unlocks rigs.</div></div>
   <button class="btn" data-a="title">Got it</button>`,'dim');
 }
 function vGarage(){
   let h='';for(const k in GARAGE){const g=GARAGE[k],l=META.up[k]||0,cost=garageCost(k,l),full=l>=g.max;
     h+=`<div class="it"><div><strong>${g.name}</strong><span class="U">${pips(l,g.max)}</span><p>${g.d}</p></div><button class="btn" data-a="buy" data-k="${k}" ${full||META.bank<cost?'disabled':''}>${full?'Maxed':cost}</button></div>`}
-  show('garage',`<span class="corpline">Gunk's Garage · under new management</span><h2 class="hd">Scrap banked: ${META.bank}</h2><p class="small note">Whatever you bolt on here goes on every rig, every run.</p><div class="shop">${h}</div><button class="btn" data-a="title">Back</button>`,'dim');
+  show('garage',`<span class="corpline">Permanent upgrades</span><h2 class="hd">Scrap banked: ${META.bank}</h2><p class="small note">These apply to every rig, every run.</p><div class="shop">${h}</div><button class="btn" data-a="title">Back</button>`,'dim');
 }
 function vRoll(){
   const led=META.ledger|0;if(led<RIGS[META.rig].need)META.rig='garage';
   let h='';for(const k in RIGS){const g=RIGS[k],open=led>=g.need,on=META.rig===k;
-    h+=`<button class="rigc ${on?'on':''} ${open?'':'lock'}" data-a="rig" data-k="${k}" ${open?'':'disabled'} aria-pressed="${on}">${rigImg(k)}<div><em>${g.fac}</em><strong>${g.name}</strong><p class="who">${g.who}</p><p>${open?g.perk:'Locked. They lend this to a Ledger of '+g.need+'. Yours is '+led+'.'}</p><span class="stats">Hull ${g.hull} · Spd ${pct(g.spd)} · Ram ${pct(g.ram)}</span></div></button>`}
+    h+=`<button class="rigc ${on?'on':''} ${open?'':'lock'}" data-a="rig" data-k="${k}" ${open?'':'disabled'} aria-pressed="${on}">${rigImg(k)}<div><em>${g.fac}</em><strong>${g.name}</strong><p>${open?g.perk:'Locked. Unlocks at Reputation '+g.need+'. Yours is '+led+'.'}</p><span class="stats">Hull ${g.hull} · Speed ${pct(g.spd)} · Grip ${pct(g.grip)} · Ram ${pct(g.ram)}</span></div></button>`}
   const cs=UI.roll.c.map((ci,i)=>{const c=CONTRACTS[ci];return`<button class="btn ghost ct ${UI.roll.ci===i?'on':''}" data-a="ct" data-i="${i}" aria-pressed="${UI.roll.ci===i}">${c.s(c.n)}<b>pays ${c.pay}</b></button>`}).join('');
-  show('roll',`<span class="corpline">Gunk's Garage · bay door</span><h2 class="hd">Pick a rig</h2><div class="rigs">${h}</div><h2 class="hd sm">Take a contract</h2><div class="row">${cs}</div><button class="btn go" data-a="go">Roll out</button><button class="btn ghost" data-a="title">Back</button>`,'dim');
+  show('roll',`<span class="corpline">Before the run</span><h2 class="hd">Pick a rig</h2><div class="rigs">${h}</div><h2 class="hd sm">Take a contract</h2><div class="row">${cs}</div><button class="btn go" data-a="go">Start</button><button class="btn ghost" data-a="title">Back</button>`,'dim');
 }
 function vBoard(){
   const led=META.ledger|0;let next=null;for(const k in RIGS)if(RIGS[k].need>led&&(!next||RIGS[k].need<RIGS[next].need))next=k;
-  let g='';for(let i=0;i<GUNK.length;i++){const n=String(i+1).padStart(2,'0');g+=i<META.gunk?`<div class="gk"><b>${n}</b><p>${esc(GUNK[i])}</p></div>`:`<div class="gk no"><b>${n}</b><p>Still out there.</p></div>`}
-  show('board',`<span class="corpline">The Board · what the Sump thinks of you</span>
-  <div class="ledger"><span>Ledger</span><b>${led}</b></div>
-  <p class="small note">${next?`${RIGS[next].need-led} more and the ${RIGS[next].fac} will lend you ${RIGS[next].name}.`:'Every garage in the Sump will lend you a rig.'} Every extraction counts. So do contracts, Surge 5 or deeper, cracking the Stack, and Gunk's parts. Wrecking a Collective rig burns two.</p>
-  <h2 class="hd sm">Where is Gunk</h2><p class="small note">Parts stamped with Gunk's mark keep turning up deep in the zone. Tank farms and the Stack are the best bets. ${META.gunk} of ${GUNK.length} brought home.</p><div class="gunk">${g}</div>
-  <button class="btn ghost" data-a="guide">Field guide · <b>${guideCount()[0]}</b> of ${guideCount()[1]}</button>
-  <div class="grid"><div><b>${META.runs}</b>Runs</div><div><b>${META.best.surge}</b>Deepest Surge</div><div><b>${META.best.out}</b>Best haul out</div></div>
+  show('board',`<span class="corpline">Progress</span>
+  <div class="ledger"><span>Reputation</span><b>${led}</b></div>
+  <p class="small note">${next?`${RIGS[next].need-led} more unlocks the ${RIGS[next].name}.`:'Every rig is unlocked.'} +1 for extracting, +1 for the contract, +1 for Surge 5 or higher, +1 for looting the Stronghold, +1 for a collectible. −2 for each rival rig you wreck.</p>
+  <h2 class="hd sm">Collectibles · ${META.gunk} of ${GUNK.length}</h2><p class="small note">One can drop per run, and it only counts if you extract with it. The Stronghold always drops one. Toxic Tanks often do. Pumps sometimes do.</p>
+  <button class="btn ghost" data-a="guide">Guide · <b>${guideCount()[0]}</b> of ${guideCount()[1]}</button>
+  <div class="grid"><div><b>${META.runs}</b>Runs</div><div><b>${META.best.surge}</b>Highest Surge</div><div><b>${META.best.out}</b>Best haul</div></div>
   <button class="btn" data-a="title">Back</button>`,'dim');
 }
 function vLevel(){
   const own=s=>Object.keys(S.w).some(k=>W[k].s===s);
   const cards=S.choices.map((c,i)=>{
-    if(c.kind==='e'){const w=W[c.k],v=EVO[c.k];return`<button class="card E" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>Final form · ${w.name} + ${STRAIN[v.need]}</em><strong>${v.name}</strong><p>${v.d}</p></div></button>`}
-    if(c.kind==='w'){const w=W[c.k],l=S.w[c.k]||0,v=EVO[c.k];return`<button class="card ${w.s}" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>${l?STRAIN[w.s]+' · level '+(l+1):'New strain · '+STRAIN[w.s]+' · '+STRAINSAY[w.s]}</em><strong>${w.name}${pips(l+1,5)}</strong><p>${w.d(l+1)}</p>${l>=2?`<p class="fin">Final form at level 5 with ${STRAIN[v.need]} aboard: ${v.name}.</p>`:''}</div></button>`}
-    const u=UP[c.k],l=S.up[c.k]||0;return`<button class="card U" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>Rig work</em><strong>${u.name}</strong><p>${u.d(l+1)}</p></div></button>`}).join('');
-  show('lv',`<div class="lvh"><span>THE SLICK TAKES</span><h2>Mutation ${S.buildV+1}</h2></div><div class="cards">${cards}</div>
-  <div class="legend"><div class="${own('V')&&own('C')?'on':''}"><span class="V">Hot</span> + <span class="C">Charged</span> = <b>Detonation</b></div><div class="${own('A')&&own('V')?'on':''}"><span class="A">Coated</span> + <span class="V">Hot</span> = <b>Tar Fire</b></div><div class="${own('A')&&own('C')?'on':''}"><span class="A">Coated</span> + <span class="C">Charged</span> = <b>Live Wire</b></div></div>
-  <p class="small">${S.slots>=4?'All four slots are taken. From here you go deeper, not wider.':(4-S.slots)+' strain slot'+(4-S.slots===1?'':'s')+' left. No take-backs.'}</p>`,'lv');
+    if(c.kind==='e'){const w=W[c.k],v=EVO[c.k];return`<button class="card E" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>Final form · ${w.name} + a ${STRAIN[v.need]} weapon</em><strong>${v.name}</strong><p>${v.d}</p></div></button>`}
+    if(c.kind==='w'){const w=W[c.k],l=S.w[c.k]||0,v=EVO[c.k];return`<button class="card ${w.s}" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>${l?STRAIN[w.s]+' weapon · level '+(l+1):'New '+STRAIN[w.s]+' weapon · '+STRAINSAY[w.s]}</em><strong>${w.name}${pips(l+1,5)}</strong><p>${w.d(l+1)}</p>${l>=2?`<p class="fin">Final form at level 5 with a ${STRAIN[v.need]} weapon aboard: ${v.name}.</p>`:''}</div></button>`}
+    const u=UP[c.k],l=S.up[c.k]||0;return`<button class="card U" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>Rig upgrade</em><strong>${u.name}</strong><p>${u.d(l+1)}</p></div></button>`}).join('');
+  show('lv',`<div class="lvh"><span>LEVEL UP</span><h2>Upgrade ${S.buildV+1}</h2></div><div class="cards">${cards}</div>
+  <div class="legend"><div class="${own('V')&&own('C')?'on':''}"><span class="V">Burning</span> + <span class="C">Shocked</span> = <b>Explosion</b></div><div class="${own('A')&&own('V')?'on':''}"><span class="A">Slimed</span> + <span class="V">Burning</span> = <b>Fire Patch</b></div><div class="${own('A')&&own('C')?'on':''}"><span class="A">Slimed</span> + <span class="C">Shocked</span> = <b>Chain Stun</b></div></div>
+  <p class="small">${S.slots>=4?'All four weapon slots are taken. From here you level up what you have.':(4-S.slots)+' weapon slot'+(4-S.slots===1?'':'s')+' left. Picks are permanent.'}</p>`,'lv');
   sfx('lv');
 }
 function vPause(){
-  show('pause',`<h2 class="hd">Engine idling</h2><button class="btn" data-a="resume">Back on the gas</button>
+  show('pause',`<h2 class="hd">Paused</h2><button class="btn" data-a="resume">Resume</button>
   <div class="row"><button class="btn ghost" data-a="mute">Sound ${META.muted?'off':'on'}</button><button class="btn ghost" data-a="shake">Shake ${META.shake?'on':'off'}</button></div>
-  <button class="btn ghost" data-a="abandon">Abandon the rig</button><p class="small">Abandoning counts as losing it. You keep ${Math.round((T.deathKeep+.1*META.up.ins)*100)}% of ${S.haul} scrap. Canisters go down with the rig.</p>`,'dim');
+  <button class="btn ghost" data-a="abandon">Abandon run</button><p class="small">Abandoning counts as losing the rig. You keep ${Math.round((T.deathKeep+.1*META.up.ins)*100)}% of ${S.haul} scrap and none of the fuel cans.</p>`,'dim');
 }
 function vOver(){
   const o=S.over,ok=o.kind==='extract',mm=Math.floor(o.time/60),ss=String(Math.floor(o.time%60)).padStart(2,'0'),rc=S.react;
-  const un=o.unlock.map(k=>`<div class="unlock"><small>The ${RIGS[k].fac} will lend you a rig</small><img src="${RIGURL[k]}" alt="" width="120" height="80"><span>${RIGS[k].name}</span></div>`).join('');
-  const gk=o.gunkLine?`<div class="frag"><small>Gunk's trail · part ${META.gunk} of ${GUNK.length}</small>${esc(o.gunkLine)}</div>`:o.lostGunk?`<div class="frag lost"><small>Gunk's trail</small>The stamped part went down with the rig. It is still out there.</div>`:'';
-  const ni=noticeDue(),nt=ni<0?'':noticeHtml(ni);
-  show('over',`<h1 class="res ${ok?'ok':'bad'}">${ok?'Hauled<br>out':'Rig<br>lost'}</h1>
-  <p class="pitch">${ok?'Up the Ramp with the tank full. The Frequency is already telling it bigger than it was.':'The Sump keeps the rig. You walk home with what fits in your pockets.'}</p>
-  <div class="tally"><div><span>Scrap</span><span>${o.haul}</span></div><div><span>Slick canisters${ok?' × '+T.canValue:''}</span><span class="${ok?'A':'V'}">${ok?o.cans+' = '+o.cans*T.canValue:o.cans?o.cans+', lost with the rig':'0'}</span></div>
-  ${ok?`<div><span>Surge ${o.surge} bonus</span><span>×${o.mult.toFixed(1)}</span></div><div><span>Contract: ${esc(S.contract.s)}</span><span>${o.done?'+'+o.bonus:'missed'}</span></div>`:`<div><span>What fit in your pockets</span><span>${Math.round((T.deathKeep+.1*META.up.ins)*100)}%</span></div>`}
-  <div><span>Ledger${o.burnt?' · '+o.burnt+' rig'+(o.burnt>1?'s':'')+' wrecked':''}</span><span class="${o.led<0?'V':'A'}">${o.led>0?'+':''}${o.led} · now ${o.ledger}</span></div>
+  const un=o.unlock.map(k=>`<div class="unlock"><small>Rig unlocked · ${RIGS[k].fac}</small><img src="${RIGURL[k]}" alt="" width="120" height="80"><span>${RIGS[k].name}</span></div>`).join('');
+  const gk=o.gunkLine?`<div class="frag"><small>Collectible</small>${META.gunk} of ${GUNK.length} found. +1 Reputation.</div>`:o.lostGunk?`<div class="frag lost"><small>Collectible</small>Lost with the rig. It can drop again.</div>`:'';
+  show('over',`<h1 class="res ${ok?'ok':'bad'}">${ok?'Extracted':'Rig<br>lost'}</h1>
+  <p class="pitch">${ok?'You got out. Everything you carried is banked.':'You keep a share of the scrap and none of the fuel cans.'}</p>
+  <div class="tally"><div><span>Scrap</span><span>${o.haul}</span></div><div><span>Fuel cans${ok?' × '+T.canValue:''}</span><span class="${ok?'A':'V'}">${ok?o.cans+' = '+o.cans*T.canValue:o.cans?o.cans+', lost with the rig':'0'}</span></div>
+  ${ok?`<div><span>Surge ${o.surge} bonus</span><span>×${o.mult.toFixed(1)}</span></div><div><span>Contract: ${esc(S.contract.s)}</span><span>${o.done?'+'+o.bonus:'missed'}</span></div>`:`<div><span>Scrap kept</span><span>${Math.round((T.deathKeep+.1*META.up.ins)*100)}%</span></div>`}
+  <div><span>Reputation${o.burnt?' · '+o.burnt+' rival'+(o.burnt>1?'s':'')+' wrecked':''}</span><span class="${o.led<0?'V':'A'}">${o.led>0?'+':''}${o.led} · now ${o.ledger}</span></div>
   <div class="tot"><span>Banked${o.newBest?' · new best':''}</span><span id="bankn">0</span></div></div>
-  ${un}${gk}${nt}
-  <div class="grid"><div><b>${mm}:${ss}</b>Time</div><div><b>${S.kills}</b>Scrapped</div><div><b>×${S.bestCombo}</b>Best chain</div><div><b>${rc.det+rc.tar+rc.wire}</b>Reactions</div><div><b>${rc.full}</b>Full Remed.</div><div><b>${o.heat}</b>Heat</div></div>
-  <button class="btn go" data-a="again">Run it again</button><div class="row"><button class="btn ghost" data-a="run">Change rig</button><button class="btn ghost" data-a="garage">Garage · <b>${META.bank}</b></button></div><button class="btn ghost" data-a="title">Title</button>`,'dim');
+  ${un}${gk}
+  <div class="grid"><div><b>${mm}:${ss}</b>Time</div><div><b>${S.kills}</b>Kills</div><div><b>×${S.bestCombo}</b>Best chain</div><div><b>${rc.det+rc.tar+rc.wire}</b>Reactions</div><div><b>${rc.full}</b>Mega Blasts</div><div><b>${o.heat}</b>Heat</div></div>
+  <button class="btn go" data-a="again">Run again</button><div class="row"><button class="btn ghost" data-a="run">Change rig</button><button class="btn ghost" data-a="garage">Upgrades · <b>${META.bank}</b></button></div><button class="btn ghost" data-a="title">Title</button>`,'dim');
   const el=$('bankn'),t0=performance.now();(function tick(){const k=Math.min(1,(performance.now()-t0)/900);if(!el.isConnected)return;el.textContent=Math.round(o.bank*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick)})();
 }
 function startRun(o){auInit();newRun(o||{});resize();UI.last={};UI.tags={};UI.toastT=0;$('toast').classList.remove('on');$('build').innerHTML='';$('hold').textContent='';$('dump').hidden=true;show('');}
@@ -154,7 +144,6 @@ const ACT={
   rig(d){if((META.ledger|0)>=RIGS[d.k].need){META.rig=d.k;vRoll()}},
   ct(d){UI.roll.ci=+d.i;vRoll()},
   title(){toMenu();vTitle()},how(){vHow()},garage(){vGarage()},board(){vBoard()},guide(){toMenu();vGuide()},
-  notices(){vNotices()},
   buy(d){const k=d.k,l=META.up[k]||0,cost=garageCost(k,l);if(l<GARAGE[k].max&&META.bank>=cost){META.bank-=cost;META.up[k]=l+1;saveMeta();vGarage()}},
   pick(d){if(S.state!=='levelup')return;sfx('pickc');choose(+d.i);if(S.state==='levelup')vLevel();else show('')},
   resume(){S.state='play';show('')},

@@ -94,7 +94,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 h1,h2,p{margin:0}
 .corpline{font:700 12px/1.2 var(--f-sign);letter-spacing:.2em;text-transform:uppercase;color:var(--corp)}
 .logo{position:relative;padding:4px 0 6px}
-.logo h1{font:400 clamp(76px,25vw,128px)/.8 var(--f-spray);color:var(--hazard);transform:rotate(-5deg);transform-origin:left center;text-shadow:0 5px 0 #000,0 0 44px rgba(164,240,74,.55);margin:14px 0 0 -2px;animation:flick 5s infinite}
+.logo h1{font:400 clamp(62px,20vw,104px)/.8 var(--f-spray);color:var(--hazard);transform:rotate(-5deg);transform-origin:left center;text-shadow:0 5px 0 #000,0 0 44px rgba(164,240,74,.55);margin:14px 0 0 -2px;animation:flick 5s infinite}
 .logo h2{font:400 clamp(26px,8.6vw,42px)/1 var(--f-stencil);letter-spacing:.14em;color:var(--amor);text-shadow:0 2px 0 #000,0 0 22px rgba(164,240,74,.8);margin-top:14px}
 @keyframes flick{0%,91%,95%,100%{opacity:1}93%{opacity:.72}}
 .pitch{font:700 19px/1.2 var(--f-sign);letter-spacing:.05em;text-transform:uppercase;text-shadow:0 1px 0 #000,0 0 10px #000}

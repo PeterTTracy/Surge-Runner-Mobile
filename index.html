@@ -7,7 +7,7 @@
 <!-- host-reset:start (the Claude artifact host injects this itself; tools/make_artifact.js strips it) -->
 <style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <!-- host-reset:end -->
-<title>The Sump: Surge Runner</title>
+<title>Surge Runner (prototype)</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Rubik+Spray+Paint&family=Saira+Stencil+One&display=swap">
 <style>
@@ -107,7 +107,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 h1,h2,p{margin:0}
 .corpline{font:700 12px/1.2 var(--f-sign);letter-spacing:.2em;text-transform:uppercase;color:var(--corp)}
 .logo{position:relative;padding:4px 0 6px}
-.logo h1{font:400 clamp(76px,25vw,128px)/.8 var(--f-spray);color:var(--hazard);transform:rotate(-5deg);transform-origin:left center;text-shadow:0 5px 0 #000,0 0 44px rgba(164,240,74,.55);margin:14px 0 0 -2px;animation:flick 5s infinite}
+.logo h1{font:400 clamp(62px,20vw,104px)/.8 var(--f-spray);color:var(--hazard);transform:rotate(-5deg);transform-origin:left center;text-shadow:0 5px 0 #000,0 0 44px rgba(164,240,74,.55);margin:14px 0 0 -2px;animation:flick 5s infinite}
 .logo h2{font:400 clamp(26px,8.6vw,42px)/1 var(--f-stencil);letter-spacing:.14em;color:var(--amor);text-shadow:0 2px 0 #000,0 0 22px rgba(164,240,74,.8);margin-top:14px}
 @keyframes flick{0%,91%,95%,100%{opacity:1}93%{opacity:.72}}
 .pitch{font:700 19px/1.2 var(--f-sign);letter-spacing:.05em;text-transform:uppercase;text-shadow:0 1px 0 #000,0 0 10px #000}
@@ -255,7 +255,7 @@ h1,h2,p{margin:0}
     <div id="banner"></div>
     <div id="build"></div>
     <button id="dump" aria-label="Dump half the cargo" hidden>DUMP<br>HALF</button>
-    <button id="red" aria-label="Redline boost"><span>RED<br>LINE</span></button>
+    <button id="red" aria-label="Boost"><span>BOOST</span></button>
   </div>
   <div id="scr" hidden></div>
 </div>
@@ -287,118 +287,92 @@ const E={
   bloat:{r:17,hp:34,spd:56,dmg:8,xp:3,scrap:.5,col:'A'},
   spitter:{r:12,hp:18,spd:105,dmg:6,xp:2,scrap:.4,col:'A'},
   brute:{r:25,hp:110,spd:72,dmg:17,xp:6,scrap:1.5,col:'A'},
-  super:{r:38,hp:850,spd:95,dmg:16,xp:40,scrap:60,boss:1,col:'T',name:'THE SUPERINTENDENT'},
-  aggregate:{r:78,hp:2800,spd:54,dmg:28,xp:80,scrap:40,boss:1,col:'A',name:'THE AGGREGATE'}
+  super:{r:38,hp:850,spd:95,dmg:16,xp:40,scrap:60,boss:1,col:'T',name:'HEAT BOSS'},
+  aggregate:{r:78,hp:2800,spd:54,dmg:28,xp:80,scrap:40,boss:1,col:'A',name:'SURGE BOSS'}
 };
 const WARDHEAT={sweeper:.012,hauler:.04,contractor:.025,sentinel:.03};
+// Placeholder names: each rig is named for what its stats do. `fac` is the one-line class shown above the name.
 const RIGS={
-  garage:{name:"Gunk's Tow Rig",fac:'Independent Garage',need:0,hull:100,spd:1,grip:1,ram:1,cargo:1,charge:1,heat:1,scrap:1,perk:'Shop Rates. Patches itself up to half hull, and repair kits fix more.'},
-  runner:{name:'The Skimmer',fac:'Slick Runners',need:3,hull:78,spd:1.16,grip:1.25,ram:.8,cargo:.5,charge:1.5,heat:1,scrap:1,perk:'Built to carry. Cargo weighs half as much and Redline charges faster. Thin skin.'},
-  scrapper:{name:'Collective Dozer',fac:'Scrapper Collective',need:7,hull:145,spd:.9,grip:.9,ram:1.9,cargo:1,charge:1,heat:1,scrap:1.25,perk:"Plough blade. Rams nearly twice as hard and at lower speed. Picker's Eye: +25% scrap."},
-  proxy:{name:'Unit 41, Decommissioned',fac:'Consortium Proxies, former',need:12,hull:92,spd:1.04,grip:1,ram:1,cargo:1,charge:1,heat:.5,scrap:1,perk:'Still on the registry. Heat builds half as fast and the roof gun starts upgraded.'}
+  garage:{name:'All-Rounder',fac:'Balanced',need:0,hull:100,spd:1,grip:1,ram:1,cargo:1,charge:1,heat:1,scrap:1,perk:'Average at everything. Repairs itself up to half hull, and repair kits heal more.'},
+  runner:{name:'Speedster',fac:'Fast and fragile',need:3,hull:78,spd:1.16,grip:1.25,ram:.8,cargo:.5,charge:1.5,heat:1,scrap:1,perk:'Fastest and grippiest, thinnest hull, weakest ram. Cargo weighs half as much and Boost charges 50% faster.'},
+  scrapper:{name:'Bulldozer',fac:'Heavy rammer',need:7,hull:145,spd:.9,grip:.9,ram:1.9,cargo:1,charge:1,heat:1,scrap:1.25,perk:'Most hull, slowest. Rams nearly twice as hard and from a lower speed. +25% scrap.'},
+  proxy:{name:'Low Profile',fac:'Low Heat',need:12,hull:92,spd:1.04,grip:1,ram:1,cargo:1,charge:1,heat:.5,scrap:1,perk:'Average stats. Heat builds half as fast and the roof gun starts at level 2.'}
 };
-RIGS.garage.who='Garage operators are the neutral ground of the Sump, and its royalty.';
-RIGS.runner.who='Smugglers. They sell Slick back to the people who spilled it, and they have jokes about that.';
-RIGS.scrapper.who='Crews who pool everything, debts included.';
-RIGS.proxy.who='Proxies run extraction for the Consortium. This one stopped.';
+// Placeholder names: weapons and final forms are named for what they do.
 const EVO={
-  arc:{need:'V',name:'Plasma Arc',d:'Every jump leaves them Hot as well as Charged, and it jumps twice more. The whole chain detonates.'},
-  pulse:{need:'A',name:'Tesla Mire',d:'The ring is half again as wide and leaves them Coated too. Live Wires everywhere.'},
-  burner:{need:'C',name:'Ion Trail',d:'The trail is wider, lasts longer, and leaves them Charged as well as Hot.'},
-  mortar:{need:'A',name:'Napalm Canister',d:'Every canister leaves a pool of burning tar where it lands.'},
-  spill:{need:'V',name:'Boiling Slick',d:'Your puddles are already on fire. Bigger, and twice the damage.'},
-  orbit:{need:'C',name:'Storm Halo',d:'Six orbs on a wider orbit, and every slap arcs to a second target.'}
+  arc:{need:'V',name:'Exploding Lightning',d:'Jumps to two more enemies and leaves them Burning as well as Shocked, so the whole chain explodes.'},
+  pulse:{need:'A',name:'Slime Shock Ring',d:'The ring is 50% wider and leaves them Slimed as well as Shocked, setting off Chain Stuns.'},
+  burner:{need:'C',name:'Electric Fire Trail',d:'The trail is wider, lasts longer, and leaves them Shocked as well as Burning.'},
+  mortar:{need:'A',name:'Sticky Fire Bomb',d:'Every bomb leaves a burning pool where it lands.'},
+  spill:{need:'V',name:'Burning Puddle',d:'Puddles are bigger, deal double damage, and leave them Burning as well as Slimed.'},
+  orbit:{need:'C',name:'Lightning Orbs',d:'Six orbs on a wider orbit, and every hit arcs to a second enemy.'}
 };
-const GUNK=[
-  "Manifold, stamped G. The weld is recent. Somebody is still using Gunk's dies.",
-  "Fuel rail, stamped G. Pulled off a WARD Hauler. Haulers do not shop at independent garages.",
-  "Shop rag wrapped around a bearing. Gunk's handwriting: 'they pay in parts now.'",
-  "Receipt book, one page left. The customer name is a unit number. There are forty-one of them.",
-  "Torque wrench, Gunk's. Left on a Superstructure catwalk like someone was coming right back.",
-  "A WARD access card. The photo is scratched off. The name field says CONTRACTOR, INDEPENDENT.",
-  "Radio log. Gunk called the Frequency every night for a month. Then one call with no talking, eleven minutes long.",
-  "Coolant line stamped G, grown over with Slick. It is still warm. Nothing it is attached to is running.",
-  "Shop sign, GUNK'S, face down by a tank farm. The bolts were undone, not cut.",
-  "A die stamp. The letter G. Brand new. It is not Gunk's. The serif is wrong."
-];
-const RNAMES=['RUST BUCKET','MISS DIRECTION','THE DEDUCTIBLE','SECOND OPINION','OLD FAITHLESS','TAX WRITE-OFF'];
-const HEATMSG=['','Your activity has been logged. Courtesy engagement is now authorised.','Independent partners have been invited to assist with your visit.','Perimeter courtesy systems are being positioned for your wellness.'];
-const HEATSAY=['','Translation: the Sweepers shoot now.','Translation: Contractors. Real people, clean trucks. And the Haulers stop yielding.','Translation: Sentinels. Watch for the red line.'];
-const STRAIN={C:'Conductive',V:'Volatile',A:'Amorphous'};
+// Collectibles: one can drop per run and only counts if you extract with it. The text is a placeholder; only the count matters.
+const GUNK=Array.from({length:10},(_,i)=>'Collectible '+(i+1)+' of 10.');
+const RNAMES=['RIVAL 1','RIVAL 2','RIVAL 3','RIVAL 4','RIVAL 5','RIVAL 6'];
+const HEATMSG=['','Heat 1. Gun Drones attack now.','Heat 2. Pursuit Cars arrive and Armored Trucks turn hostile.','Heat 3. Beam Turrets deploy. Watch for the red line.'];
+// The three elements, and the mark each one leaves on an enemy.
+const STRAIN={C:'Electric',V:'Fire',A:'Slime'};
 const W={
-  arc:{s:'C',name:'Arc Coil',d:l=>`Lightning jumps through ${2+l} of them. Leaves them Charged.`},
-  pulse:{s:'C',name:'Live Bumper',d:l=>`A shock ring bursts off the rig every ${(2.7-.2*l).toFixed(1)}s. Leaves them Charged.`},
-  burner:{s:'V',name:'Afterburner',d:l=>`Your exhaust lays a trail of fire. Drive circles around them. Leaves them Hot.`},
-  mortar:{s:'V',name:'Canister Mortar',d:l=>`Lobs ${l>=3?'two volatile canisters':'a volatile canister'} into the thick of it. Leaves them Hot.`},
-  spill:{s:'A',name:'Slick Spill',d:l=>`Dumps a puddle that slows them and eats at them. Leaves them Coated.`},
-  orbit:{s:'A',name:'Hangers-On',d:l=>`${1+Math.ceil(l/2)} blobs of Slick circle the rig and slap whatever gets close. Leaves them Coated.`}
+  arc:{s:'C',name:'Chain Lightning',d:l=>`Lightning jumps through ${2+l} enemies. Leaves them Shocked.`},
+  pulse:{s:'C',name:'Shock Ring',d:l=>`A shock ring bursts off the rig every ${(2.7-.2*l).toFixed(1)}s and knocks enemies back. Leaves them Shocked.`},
+  burner:{s:'V',name:'Fire Trail',d:l=>`Your exhaust lays a trail of fire behind the rig. Circle enemies to burn them. Leaves them Burning.`},
+  mortar:{s:'V',name:'Fire Bomb',d:l=>`Lobs ${l>=3?'two bombs':'a bomb'} into the nearest crowd. Leaves them Burning.`},
+  spill:{s:'A',name:'Slow Puddle',d:l=>`Drops a puddle that halves enemy speed and damages them. Leaves them Slimed.`},
+  orbit:{s:'A',name:'Orbiting Blobs',d:l=>`${1+Math.ceil(l/2)} blobs circle the rig and hit whatever gets close. Leaves them Slimed.`}
 };
 const UP={
-  turret:{name:'Turret Work',d:l=>l===3||l===5?'One more barrel, and it hits harder.':'The roof gun fires faster and hits harder.'},
-  plate:{name:'Scrap Plating',d:()=>'+20 max hull, 20 patched now, and you ram harder.'},
-  magnet:{name:'Slick Magnet',d:()=>'Slick and scrap fly in from much further out.'},
-  engine:{name:'Bored-Out Engine',d:()=>'Higher top speed. Speed is armour out here.'},
-  patch:{name:'Patch Job',d:()=>'Repair 35 hull.'},
-  cache:{name:'Loose Copper',d:()=>'+25 scrap in the haul.'},
-  juice:{name:'Full Tank',d:()=>'Redline is ready right now.'}
+  turret:{name:'Roof Gun Upgrade',d:l=>l===3||l===5?'One more barrel, and it hits harder.':'The roof gun fires faster and hits harder.'},
+  plate:{name:'Armor Plating',d:()=>'+20 max hull, 20 repaired now, and you ram harder.'},
+  magnet:{name:'Pickup Magnet',d:()=>'XP and scrap fly in from much further out.'},
+  engine:{name:'Top Speed',d:()=>'Higher top speed.'},
+  patch:{name:'Repair',d:()=>'Repair 35 hull.'},
+  cache:{name:'Bonus Scrap',d:()=>'+25 scrap in the haul.'},
+  juice:{name:'Boost Refill',d:()=>'Boost is ready right now.'}
 };
-const FREQ=["Somebody out there is having a day.","Caller says the service road is on fire. Caller sounds pleased.","If you are made of metal, be somewhere else.","That glow on the horizon is not the sunrise.","This one goes out to every rig that came back lighter than it left.","The Consortium reminds you your wellness is their priority. Ha.","Three callers saw the Aggregate. Three descriptions. All three were sure.","Company Gold is up again. Somebody in a clean office is smiling."];
-const BARKS=["Let's take this offline.","Your feedback has been noted.","We see this as a learning opportunity.","The Consortium values your adaptive journey."];
-const GRAF=['GUNK WAS HERE','RE-ME','NO FUND','COMPANY GOLD','STAY GLOWING','WHERE IS GUNK','88.8 THE FREQUENCY','SUMP ROYALTY'];
-const STEN=['PROMETHEX PROPERTY','REMEDIATION IN PROGRESS','YOUR WELLNESS IS OUR PRIORITY','LANE 4','AUTHORIZED UNITS ONLY'];
+// Words painted on the ground. Neutral placeholders; the same number of entries as before so the ground looks the same.
+const GRAF=['DANGER','KEEP OUT','TURN BACK','FAST LANE','SLOW DOWN','DEAD END','THIS WAY','NO EXIT'];
+const STEN=['PRIVATE PROPERTY','RESTRICTED AREA','NO ENTRY','LANE 4','AUTHORIZED UNITS ONLY'];
 const CONTRACTS=[
-  {k:'pumps',n:3,pay:40,s:n=>`Drain ${n} pumps`},{k:'surge',n:4,pay:50,s:n=>`Ride it to Surge ${n}`},
-  {k:'kills',n:150,pay:40,s:n=>`Scrap ${n} of them`},{k:'react',n:15,pay:45,s:n=>`Set off ${n} reactions`},{k:'haul',n:90,pay:40,s:n=>`Carry ${n} scrap`},{k:'cans',n:6,pay:60,s:n=>`Bring out ${n} Slick canisters`},
-  {k:'stack',n:1,pay:110,s:()=>'Crack the Stack'},{k:'tank',n:1,pay:50,s:()=>'Drain a tank farm'},{k:'cool',n:1,pay:60,s:()=>'Get out under Heat 2'}
+  {k:'pumps',n:3,pay:40,s:n=>`Drain ${n} pumps`},{k:'surge',n:4,pay:50,s:n=>`Reach Surge ${n}`},
+  {k:'kills',n:150,pay:40,s:n=>`Destroy ${n} enemies`},{k:'react',n:15,pay:45,s:n=>`Trigger ${n} reactions`},{k:'haul',n:90,pay:40,s:n=>`Carry ${n} scrap`},{k:'cans',n:6,pay:60,s:n=>`Extract with ${n} fuel cans`},
+  {k:'stack',n:1,pay:110,s:()=>'Loot the Stronghold'},{k:'tank',n:1,pay:50,s:()=>'Drain a Toxic Tank'},{k:'cool',n:1,pay:60,s:()=>'Extract under Heat 2'}
 ];
 const GARAGE={
-  plate:{name:'Welded Plating',d:'+15 max hull',max:5},engine:{name:'Tuned Engine',d:'+5% top speed',max:4},
-  turret:{name:'Better Barrels',d:'+12% turret damage',max:5},magnet:{name:'Wider Intake',d:'+15% pickup range',max:4},
-  head:{name:'Pre-Dosed',d:'Start each run with a free mutation',max:2},ins:{name:'Tow Policy',d:'Keep +10% of the scrap when the rig is lost',max:3}
+  plate:{name:'Max Hull',d:'+15 max hull',max:5},engine:{name:'Top Speed',d:'+5% top speed',max:4},
+  turret:{name:'Gun Damage',d:'+12% roof gun damage',max:5},magnet:{name:'Pickup Range',d:'+15% pickup range',max:4},
+  head:{name:'Head Start',d:'Start each run with a free upgrade',max:2},ins:{name:'Insurance',d:'Keep +10% of the scrap when the rig is lost',max:3}
 };
-// The field guide. Every entry is written twice: how the Consortium words it, and how the Sump does.
+// The guide. Plain placeholder text: each entry is a name and one line on what the thing does and what to do about it.
+// The lore version of this file is kept in docs/archive/v0.5-lore-text/.
 const GUIDE={
-  sump:{sec:'word',name:'The Sump',they:'The Residual Zone.',we:'Where we live. The lowest point of an engine, where everything collects. We kept the name.'},
-  reme:{sec:'word',name:"Re-me's",they:'Remediated persons.',we:'Us. The Slick changed us and we kept going. Short for Remediated, said with a grin.'},
-  remediation:{sec:'word',name:'The Remediation',they:'A period of biological transition.',we:'What their fuel additive did to everything. Nobody went to prison.'},
-  consortium:{sec:'word',name:'The Consortium',they:'Promethex Fuel Systems. Seven companies, one brand.',we:'The responsible parties. Never here. Always felt.'},
-  slick:{sec:'word',name:'The Slick',they:'Promethex Compound B.',we:'The glowing stuff. Fuel, poison, medicine and money.',tip:'Loose green globs fill the tank, and every full tank mutates the rig. Canisters are the part you sell.'},
-  scrap:{sec:'word',name:'Scrap',they:'Unrecovered assets.',we:'Money. Everything drops it and everything costs it.',tip:'Comes off whatever you break. It only counts if you carry it out.'},
-  ward:{sec:'word',name:'WARD',they:'The Wellness Assurance and Remediation Division.',we:'Wardens. Their machines. White and teal. They do not negotiate and they do not explain.'},
-  surge:{sec:'word',name:'The Surge',they:'Localised atmospheric variance.',we:'A Slick storm. Pumping brings it on. Bad for metal.',tip:'Each level brings more wildlife and multiplies your haul. At 9 it starts eating the rig.'},
-  heat:{sec:'word',name:'Heat',they:'Consortium Response Level.',we:'How much they have noticed you.',tip:'Rises when you take what is theirs. Under 1, their patrols ignore you.'},
-  ledger:{sec:'word',name:'The Ledger',they:'Not recognised.',we:'What the Sump thinks of you. Everyone keeps it. Nobody can buy it.',tip:'Getting out earns it. It is what gets you lent a better rig.'},
-  frequency:{sec:'word',name:'The Frequency',they:'An unlicensed broadcast.',we:'Pirate radio. Where the news comes from. Some of it is even true.'},
-  fund:{sec:'word',name:'The Fund',they:'The Wellness Adaptation Fund.',we:'Forty-two dollars and a coupon for Promethex motor oil.'},
-  gunk:{sec:'word',name:'Gunk',they:'No record.',we:'Ran the best garage in the Sump. This garage. Left in a hurry, or did not leave.'},
-  tick:{sec:'zone',name:'Rig Tick',they:'Promethex-adapted arthropod. A nuisance to equipment.',we:'They come in handfuls and they eat metal. The rig is metal.',tip:'Drive through them at speed. They pop.'},
-  hound:{sec:'zone',name:'Glowhound',they:'Adapted canid. Monitoring is ongoing.',we:'Hunts in packs and cuts your corner.',tip:'Ram them head-on or keep turning. Slow, and they bite.'},
-  bloat:{sec:'zone',name:'Bloater',they:'Gas-retaining organism. Avoid agitation.',we:'A bag of Slick with legs.',tip:'It bursts when it dies. Kill it at range, or let it coat its friends for you.'},
-  spitter:{sec:'zone',name:'Spitter',they:'Projectile-capable organism. Exposure risk: moderate.',we:'Keeps its distance and its aim.',tip:'Close the gap. It cannot spit and run.'},
-  brute:{sec:'zone',name:'Brute',they:'Large adapted organism. Do not approach.',we:'Nobody agrees what it used to be.',tip:'Too heavy to ram. Burn it, shock it, or drive around it.'},
-  aggregate:{sec:'zone',name:'The Aggregate',they:'The Consortium has no record of this phenomenon.',we:'The Slick, organised. Whether it is alive is an argument, not an answer.',tip:'Comes at Surge 6. Stay out from under it. What it leaves behind is worth the trouble.'},
-  sweeper:{sec:'ward',name:'WARD Sweeper',they:'Aerial monitoring unit. Deployed for your wellness.',we:'A camera with a gun.',tip:'Harmless under Heat 1. After that it circles and shoots.'},
-  hauler:{sec:'ward',name:'WARD Hauler',they:'Asset relocation unit.',we:'Carries their Slick out.',tip:'On patrol it is hauling two canisters. Ramming it starts a fight and raises Heat.'},
-  contractor:{sec:'ward',name:'Proxy Contractor',they:'Independent extraction partner.',we:'A person in a clean truck, paid to do this.',tip:'Fast, turns wide. Let it overshoot.'},
-  sentinel:{sec:'ward',name:'WARD Sentinel',they:'Perimeter courtesy system.',we:'Does not move. Does not need to.',tip:'The red line is where the beam lands in one second. Do not be on it.'},
-  super:{sec:'ward',name:'The Superintendent',they:'Regional Superintendent. Here to listen.',we:'Talks like a memo and hits like a truck.',tip:'Comes at Heat 4. The bullet rings have gaps. Keep moving.'},
-  pool:{sec:'place',name:'Slick pool',they:'Residual surface accumulation. Within tolerance.',we:'The Slick, sitting in the road.',tip:'Driving through charges Redline. Hot things light it. Charged things make it live. Both, and it goes up.'},
-  can:{sec:'place',name:'Slick canister',they:'Recovered product. Property of Promethex Fuel Systems.',we:'Company Gold. Refined Slick. They buy it back through three shell companies and never say why.',tip:'Worth 20 scrap each once you are out. Heavy. Lost if you lose the rig.'},
-  pump:{sec:'place',name:'Pump Station',they:'Recovery infrastructure. Authorised units only.',we:'They are still pulling Slick out of the ground. Nobody will say what for.',tip:'Park on it to drain it: two canisters. Feeds the Surge and raises Heat.'},
-  tank:{sec:'place',name:'Tank farm',they:'Sub-surface storage. Access restricted for your safety.',we:'Half sunk in the good stuff.',tip:'Deep Slick eats the hull unless you carry an Amorphous strain. The valve gives four canisters and a free mutation.'},
-  stack:{sec:'place',name:'The Stack',they:'Refinery Superstructure. A landmark of our continued commitment.',we:'You can see it from anywhere, and it can see you.',tip:'Kill its four Sentinels to open the core. Ten canisters, and a long drive home.'},
-  ramp:{sec:'place',name:'The Ramp',they:'Unlisted.',we:'The way out. Call the lift and the whole zone hears it.',tip:'Park to call it, then stay in the ring for 12 seconds.'},
-  rival:{sec:'place',name:'Collective rig',they:'Unauthorised extraction activity.',we:'Scrapper Collective. Same job as you, more friends.',tip:'They drain pumps you wanted. Wrecking one pays, and burns your Ledger.'}
+  slick:{sec:'word',name:'XP',tip:'Green globs fill the XP bar. Every full bar is an upgrade pick.'},
+  scrap:{sec:'word',name:'Scrap',tip:'Drops from everything you destroy. It is the currency, and it only counts if you extract with it.'},
+  surge:{sec:'word',name:'Surge',tip:'Danger level. Rises with time and with every site you drain. Each level brings more creatures and multiplies your haul. At 9 it damages the rig.'},
+  heat:{sec:'word',name:'Heat',tip:'Security alert level. Rises when you drain sites or attack Security. Under 1, patrols ignore you. It never falls.'},
+  ledger:{sec:'word',name:'Reputation',tip:'Earned by extracting and by finishing contracts. It unlocks rigs.'},
+  tick:{sec:'zone',name:'Swarmer',tip:'Weak and slow, comes in big groups. Drive through them at speed and they pop.'},
+  hound:{sec:'zone',name:'Chaser',tip:'Fast, hunts in packs and cuts your corner. Ram it head-on or keep turning.'},
+  bloat:{sec:'zone',name:'Exploder',tip:'Bursts when it dies: hurts you if you are close, and slimes and hurts enemies near it. Kill it at range.'},
+  spitter:{sec:'zone',name:'Spitter',tip:'Keeps its distance and shoots. Close the gap.'},
+  brute:{sec:'zone',name:'Heavy',tip:'Lots of health, too heavy to ram, and it shoves the rig. Use weapons or drive around it.'},
+  aggregate:{sec:'zone',name:'Surge Boss',tip:'Arrives at Surge 6. Spawns Swarmers and fires homing shots. Stay out from under it. Drops eight fuel cans.'},
+  sweeper:{sec:'ward',name:'Gun Drone',tip:'Harmless under Heat 1. After that it circles you and shoots.'},
+  hauler:{sec:'ward',name:'Armored Truck',tip:'Slow and heavy. On patrol it carries two fuel cans. Ramming it starts a fight and raises Heat.'},
+  contractor:{sec:'ward',name:'Pursuit Car',tip:'Very fast but turns wide. Dodge and let it overshoot.'},
+  sentinel:{sec:'ward',name:'Beam Turret',tip:'Does not move. The red line shows where the beam lands in one second. Do not be on it.'},
+  super:{sec:'ward',name:'Heat Boss',tip:'Arrives at Heat 4. Fires rings of bullets with gaps in them. Keep moving. Drops three fuel cans.'},
+  pool:{sec:'place',name:'Slime pool',tip:'Driving through charges Boost. Burning things set it on fire. Shocked things electrify it. Both at once and it explodes.'},
+  can:{sec:'place',name:'Fuel can',tip:'Worth 20 scrap each once you extract. Heavy. Lost if you lose the rig.'},
+  pump:{sec:'place',name:'Pump',tip:'Park on it to drain it: two fuel cans. Raises Surge and Heat.'},
+  tank:{sec:'place',name:'Toxic Tank',tip:'Standing in it damages the hull unless you carry a Slime weapon. The valve gives four fuel cans and a free upgrade.'},
+  stack:{sec:'place',name:'Stronghold',tip:'Destroy its four Beam Turrets to unlock the core. Ten fuel cans, and a long drive back.'},
+  ramp:{sec:'place',name:'Exit',tip:'Park on it to call extraction, then stay in the ring for 12 seconds.'},
+  rival:{sec:'place',name:'Rival rig',tip:'Drains pumps you wanted. Only ramming hurts it. Wrecking one drops its haul and costs 2 Reputation.'}
 };
-const STRAINSAY={C:'crystalline, holds a charge',V:'runs hot',A:'spreads and reshapes'};
-// Public notices. Not shown up front: one turns up on the results screen once the player has finished `at` runs.
-const INTRO=[
-  {at:1,they:'Promethex Fuel Systems remains committed to supporting all affected communities through this period of biological transition.',we:'Their fuel additive got into every engine on earth. Then it got into us. They call that the Remediation.'},
-  {at:2,they:'The Residual Zone is closed to the public pending remediation.',we:"We call it the Sump. We are the Re-me's. Nobody remediated anything, so we stayed."},
-  {at:4,they:'The Wellness Assurance and Remediation Division is deployed throughout the Zone for your comfort.',we:'WARD. We say Wardens. Their machines. They still pump the Slick, and they guard it. The Slick is fuel, poison, medicine and money.'},
-  {at:6,they:'Unauthorised extraction is strongly discouraged.',we:"That is the job. You have Gunk's garage and Gunk's rig. Nobody has Gunk. Drive in, fill the tank, get out."}
-];
-let META={bank:0,up:{plate:0,engine:0,turret:0,magnet:0,head:0,ins:0},best:{surge:0,out:0},runs:0,muted:false,shake:true,seen:false,ledger:0,rig:'garage',gunk:0,tips:{},fg:{},notes:0};
+// What each element's mark does, shown on a new weapon's card.
+const STRAINSAY={C:'Shocked enemies take 20% more damage',V:'Burning enemies take damage over time',A:'Slimed enemies move 20% slower'};
+let META={bank:0,up:{plate:0,engine:0,turret:0,magnet:0,head:0,ins:0},best:{surge:0,out:0},runs:0,muted:false,shake:true,seen:false,ledger:0,rig:'garage',gunk:0,tips:{},fg:{}};
 let S=null,R=Math.random;
 let FXMAX=420;
 
@@ -438,7 +412,7 @@ function newRun(o){
     shake:0,hitstop:0,flash:0,flashCol:'W',pendingLv:META.up.head|0,choices:null,react:{det:0,tar:0,wire:0,full:0},
     contract:null,over:null,endT:0,cam:{x:0,y:0},hint:0};
   const ci=o.contract!==undefined?o.contract:Math.floor(R()*CONTRACTS.length),c=CONTRACTS[ci];S.contract={k:c.k,n:c.n,pay:c.pay,s:c.s(c.n)};
-  if(!o.demo){banner('GO DEEP','Y');for(let i=0;i<7;i++){const a=-Math.PI/2+(R()-.5)*1.5;spawn('tick',Math.cos(a)*(230+R()*120),Math.sin(a)*(230+R()*120))}}
+  if(!o.demo){banner('GO','Y');for(let i=0;i<7;i++){const a=-Math.PI/2+(R()-.5)*1.5;spawn('tick',Math.cos(a)*(230+R()*120),Math.sin(a)*(230+R()*120))}}
   if(o.demo){const ks=Object.keys(RIGS);S.rk=ks[Math.floor(Math.random()*ks.length)];S.w={arc:2,burner:2,spill:2,mortar:1};S.slots=4;S.wlv=7;S.surge=2.2;S.heat=2.4;S.pendingLv=0;S.up.turret=3}
   return S;
 }
@@ -460,8 +434,8 @@ function poolAt(x,y){const cx=Math.floor(x/CELL),cy=Math.floor(y/CELL);
   return null}
 function poolSet(p,k){
   if(!p||(p.coolT||0)>S.t)return;
-  if(k==='hot'){if((p.fireT||0)>S.t)return;p.fireT=S.t+5;burst(p.x,p.y,'V',14,240,13,.6);sfx('fire');tip('poolfire','Slick burns. Lure them through a pool, then light it.','warn',4)}
-  else if(k==='charge'){if((p.liveT||0)>S.t)return;p.liveT=S.t+4;burst(p.x,p.y,'C',12,240,10,.5);sfx('zap');tip('poollive','Slick carries a charge. Anything standing in a live pool is stuck there.','warn',4)}
+  if(k==='hot'){if((p.fireT||0)>S.t)return;p.fireT=S.t+5;burst(p.x,p.y,'V',14,240,13,.6);sfx('fire');tip('poolfire','Slime pools burn. Lure enemies through a pool, then set it on fire.','warn',4)}
+  else if(k==='charge'){if((p.liveT||0)>S.t)return;p.liveT=S.t+4;burst(p.x,p.y,'C',12,240,10,.5);sfx('zap');tip('poollive','Slime pools carry a charge. Anything standing in an electrified pool is stunned.','warn',4)}
   else return;
   if(S.apools.indexOf(p)<0)S.apools.push(p);
 }
@@ -470,7 +444,7 @@ function stepPools(dt){
   for(let i=S.apools.length-1;i>=0;i--){const p=S.apools[i],f=(p.fireT||0)>S.t,l=(p.liveT||0)>S.t;
     if(f&&l){p.fireT=p.liveT=0;p.coolT=S.t+10;S.react.det++;S.apools.splice(i,1);
       aoe(p.x,p.y,p.r*1.9,o=>hurt(o,pw*1.8,'react'));ring(p.x,p.y,20,p.r*2.2,.45,'V',8);ring(p.x,p.y,10,p.r*1.6,.35,'C',5);burst(p.x,p.y,'V',26,420,15,.7);burst(p.x,p.y,'C',14,380,11,.6);
-      S.shake+=.9;S.flash=Math.max(S.flash,.4);S.flashCol='V';S.hitstop=Math.max(S.hitstop,.08);label(p.x,p.y-30,'POOL DETONATION','V',24);sfx('full');continue}
+      S.shake+=.9;S.flash=Math.max(S.flash,.4);S.flashCol='V';S.hitstop=Math.max(S.hitstop,.08);label(p.x,p.y-30,'POOL EXPLOSION','V',24);sfx('full');continue}
     if(!f&&!l){p.coolT=S.t+5;S.apools.splice(i,1);continue}
     p.tk=(p.tk||0)-dt;if(p.tk>0)continue;p.tk=.25;
     aoe(p.x,p.y,p.r*1.15,e=>{if(f){hurt(e,(12+S.wlv*1.5)*.25,'dot');if(!e.dead)mark(e,'hot',1)}if(l&&!e.dead){hurt(e,(7+S.wlv)*.25,'dot');if(!e.dead){e.stun=Math.max(e.stun,.3);mark(e,'charge',1)}}})}
@@ -525,29 +499,30 @@ function kill(e){
   S.shake+=big?.5:.1;if(big)S.hitstop=Math.max(S.hitstop,.05);
   sfx(big?'boom':'kill');
   if(d.boss){S.bossDone[e.type]=2;S.boss=null;S.shake+=1.2;S.flash=.8;S.flashCol=d.col;S.hitstop=.18;
-    banner(e.type==='super'?'DESK CLEARED':'AGGREGATE DOWN',d.col);burst(e.x,e.y,'Y',40,420,14,.9);ring(e.x,e.y,20,300,.6,'W',8);
-    toast(e.type==='super'?'The Superintendent has left the building. Take the copper.':'Whatever it was, it came apart. That glow is Aggregate Extract.','warn',4)}
-  if(S.combo===25||S.combo===60||S.combo===120||S.combo===200)toast(FREQ[Math.floor(R()*FREQ.length)],'',3.2,'THE FREQUENCY · CHAIN ×'+S.combo);
+    banner(e.type==='super'?'HEAT BOSS DOWN':'SURGE BOSS DOWN',d.col);burst(e.x,e.y,'Y',40,420,14,.9);ring(e.x,e.y,20,300,.6,'W',8);
+    toast('Boss destroyed. Collect the fuel cans it dropped.','warn',4)}
+  if(S.combo===25||S.combo===60||S.combo===120||S.combo===200){R();toast('Kill chain ×'+S.combo+'. Keep it going.','',3.2,'CHAIN')}   // R() used to pick a radio line; the draw stays so replays are unchanged
+  
 }
 function mark(e,k,np){if(e.dead)return;e[k]=T.markT;S.rq.push(e);if(!np&&k!=='coat'){const p=poolAt(e.x,e.y);if(p)poolSet(p,k)}}
 function provoke(e){for(const o of S.en){if(o.passive&&Math.hypot(o.x-e.x,o.y-e.y)<460){o.passive=0;o.st=1}}
-  addHeat(.34);if(S.mode==='run')toast('That was Consortium property. They noticed. Heat is up.','',2.8,'THE FREQUENCY · 88.8')}
+  addHeat(.34);if(S.mode==='run')toast('You attacked Security. Heat is up.','',2.8,'TIP')}
 function aoe(x,y,rad,fn){for(const e of S.en){if(e.dead||e.passive)continue;const dx=e.x-x,dy=e.y-y,rr=rad+e.r;if(dx*dx+dy*dy<rr*rr)fn(e)}}
 function react(e){
   const pw=T.reactBase+T.reactPer*S.wlv,x=e.x,y=e.y;
   if(e.hot>0&&e.charge>0&&e.coat>0&&e.detCd<=0&&S.fullCd<=0){e.detCd=.9;S.fullCd=.7;e.hot=e.charge=e.coat=0;S.react.full++;
     aoe(x,y,185,o=>hurt(o,pw*3,'react'));ring(x,y,20,200,.5,'A',9);ring(x,y,10,150,.4,'W',5);burst(x,y,'A',34,460,15,.8);burst(x,y,'C',14,380,10,.6);burst(x,y,'V',14,380,10,.6);
-    S.shake+=1.1;S.flash=.55;S.flashCol='A';S.hitstop=.13;banner('FULL REMEDIATION','A');sfx('full');vib(60);return}
+    S.shake+=1.1;S.flash=.55;S.flashCol='A';S.hitstop=.13;banner('MEGA BLAST','A');sfx('full');vib(60);return}
   if(e.hot>0&&e.charge>0&&e.detCd<=0){e.detCd=.9;e.hot=e.charge=0;S.react.det++;
     aoe(x,y,88,o=>hurt(o,pw,'react'));ring(x,y,10,100,.3,'V',6);ring(x,y,6,70,.22,'C',3);burst(x,y,'V',16,340,12,.5);burst(x,y,'C',8,300,8,.4);
-    S.shake+=.45;S.hitstop=Math.max(S.hitstop,.04);label(x,y-24,'DETONATION','V',20);sfx('boom');return}
+    S.shake+=.45;S.hitstop=Math.max(S.hitstop,.04);label(x,y-24,'EXPLOSION','V',20);sfx('boom');return}
   if(e.coat>0&&e.hot>0&&e.tarCd<=0){e.tarCd=2.6;e.coat=0;S.react.tar++;
     if(S.zones.length<90)S.zones.push({k:'tar',x,y,r:60,life:3.2,max:3.2,dps:pw*.7,tk:0});
-    burst(x,y,'V',12,220,12,.6);ring(x,y,10,70,.3,'V',4);label(x,y-24,'TAR FIRE','V',20);sfx('fire');return}
+    burst(x,y,'V',12,220,12,.6);ring(x,y,10,70,.3,'V',4);label(x,y-24,'FIRE PATCH','V',20);sfx('fire');return}
   if(e.coat>0&&e.charge>0&&e.wireCd<=0){e.wireCd=2.6;S.react.wire++;let n=0;
     for(const o of S.en){if(o===e||o.dead||o.coat<=0||n>=7)continue;const dx=o.x-x,dy=o.y-y;if(dx*dx+dy*dy>230*230)continue;n++;
       bolt(x,y,o.x,o.y,'C');o.wireCd=2.6;o.stun=Math.max(o.stun,.9);o.charge=T.markT;hurt(o,pw*.5,'react');if(!o.dead&&o.hot>0)S.rq.push(o)}
-    e.stun=Math.max(e.stun,.9);hurt(e,pw*.5,'react');ring(x,y,6,60,.25,'C',4);burst(x,y,'C',10,260,9,.4);label(x,y-24,'LIVE WIRE','C',20);sfx('zap')}
+    e.stun=Math.max(e.stun,.9);hurt(e,pw*.5,'react');ring(x,y,6,60,.25,'C',4);burst(x,y,'C',10,260,9,.4);label(x,y-24,'CHAIN STUN','C',20);sfx('zap')}
 }
 function processReacts(){let n=0;while(S.rq.length&&n++<40){const e=S.rq.shift();if(!e.dead)react(e)}S.rq.length=0}
 
@@ -569,16 +544,16 @@ function onSurge(n){
   S.flash=Math.max(S.flash,.4);S.flashCol='A';S.shake+=.4;sfx('surge');
   if(S.mode==='demo')return;
   banner('SURGE '+n,'A');
-  if(n>=6&&!S.bossDone.aggregate){S.bossDone.aggregate=1;const a=R()*TAU;spawn('aggregate',S.rig.x+Math.cos(a)*(S.viewR+120),S.rig.y+Math.sin(a)*(S.viewR+120));toast('The Frequency has gone quiet. Something very large is glowing.','',4,'THE AGGREGATE')}
-  else if(!META.tips.surge1){META.tips.surge1=1;toast('That is the Surge. A Slick storm, and your pumping feeds it. More wildlife now, and your haul is worth more.','',5,'THE FREQUENCY · 88.8')}
-  else toast(FREQ[(n+S.seed)%FREQ.length],'',3.2,'THE FREQUENCY · HAUL ×'+(1+T.surgeMult*n).toFixed(1));
+  if(n>=6&&!S.bossDone.aggregate){S.bossDone.aggregate=1;const a=R()*TAU;spawn('aggregate',S.rig.x+Math.cos(a)*(S.viewR+120),S.rig.y+Math.sin(a)*(S.viewR+120));toast('The Surge Boss has arrived. It spawns Swarmers and fires homing shots.','warn',4,'SURGE 6')}
+  else if(!META.tips.surge1){META.tips.surge1=1;toast('Surge is the danger level. It rises with time and with every site you drain. More creatures now, and your haul is worth more.','',5,'TIP')}
+  else toast('More creatures. Haul is now worth ×'+(1+T.surgeMult*n).toFixed(1)+'.','',3.2,'SURGE '+n);
 }
 function addHeat(v){if(S.mode!=='run'||S.over)return;const b=Math.floor(S.heat);S.heat=Math.min(5.95,S.heat+v*RIGS[S.rk].heat);const a=Math.floor(S.heat);if(a>b)onHeat(a)}
 function onHeat(n){
   for(const e of S.en)if(e.passive){e.passive=0;e.st=1}
   S.flash=Math.max(S.flash,.3);S.flashCol='T';sfx('charge');banner('HEAT '+n,'T');S.wardT=Math.min(S.wardT,1.5);
-  if(n>=4&&!S.bossDone.super){S.bossDone.super=1;const a=R()*TAU;spawn('super',S.rig.x+Math.cos(a)*(S.viewR+60),S.rig.y+Math.sin(a)*(S.viewR+60));toast('"'+BARKS[0]+'"','corp',3.5,'THE SUPERINTENDENT')}
-  else{toast(HEATMSG[Math.min(3,n)],'corp',3.2,'CONSORTIUM NOTICE · HEAT '+n);toast(HEATSAY[Math.min(3,n)],'',3.6,'THE FREQUENCY · 88.8')}
+  if(n>=4&&!S.bossDone.super){S.bossDone.super=1;const a=R()*TAU;spawn('super',S.rig.x+Math.cos(a)*(S.viewR+60),S.rig.y+Math.sin(a)*(S.viewR+60));toast('The Heat Boss has arrived. Its bullet rings have gaps. Keep moving.','warn',3.5,'HEAT 4')}
+  else toast(HEATMSG[Math.min(3,n)],'warn',3.6,'SECURITY ALERT')
 }
 function dump(){
   if(!S||S.state!=='play'||S.over||(S.haul<10&&S.cans<1)||S.dumpCd>0)return false;
@@ -629,7 +604,7 @@ function stepWard(dt){
   if(S.en.length>=T.maxEn){S.wardT=1;return}
   if(h<1){S.wardT=12+R()*7;const a=R()*TAU,d=S.viewR+90,x=r.x+Math.cos(a)*d,y=r.y+Math.sin(a)*d,pa=a+Math.PI+(R()<.5?1:-1)*(.35+R()*.3);
     const hl=spawn('hauler',x,y,1);hl.pa=hl.a=pa;hl.freight=1;for(const sd of[-1,1]){const e=spawn('sweeper',x-Math.sin(pa)*46*sd,y+Math.cos(pa)*46*sd,1);e.pa=pa}
-    tip('patrol','A Consortium patrol. It ignores you unless you ram it or drain what it guards. The Hauler is carrying freight.','',5.5,'THE FREQUENCY · 88.8');return}
+    tip('patrol','A Security patrol. It ignores you unless you ram it or drain a site. The Armored Truck is carrying two fuel cans.','',5.5,'TIP');return}
   S.wardT=Math.max(1.1,4.8-h*.8)*(.7+R()*.6)*(S.ramp.hot?.5:1);
   const tbl=[['sweeper',3]];if(h>=2)tbl.push(['contractor',1.6],['hauler',1.1]);if(h>=3)tbl.push(['sentinel',1.2]);
   const type=wpick(tbl),n=type==='sweeper'?1+Math.floor(R()*(1+h*.5)):type==='contractor'&&h>=3&&R()<.5?2:1;
@@ -667,7 +642,8 @@ function stepEnemies(dt){
           if(e.ph){for(let i=0;i<14;i++)shoot(e,base+i/14*TAU,150,7*dm)}else{for(let i=-2;i<=2;i++)shoot(e,base+i*.16,210,8*dm)}
           ring(e.x,e.y,e.r,e.r*2,.3,'T',4);sfx('pew')}
         if(e.st2<=0&&!S.over){e.st2=9;for(let i=0;i<3;i++){const a=R()*TAU;spawn('sweeper',e.x+Math.cos(a)*60,e.y+Math.sin(a)*60)}
-          toast('"'+BARKS[1+Math.floor(R()*3)]+'"','corp',2.6,'THE SUPERINTENDENT')}break}
+          R()}   // a random boss line used to be picked here; the draw stays so replays are unchanged
+          break}
       case'aggregate':{e.vx+=(ux*spd-e.vx)*k;e.vy+=(uy*spd-e.vy)*k;e.st-=dt;e.st2-=dt;
         if(e.st<=0&&!S.over){e.st=4;for(let i=0;i<5;i++){const a=R()*TAU;if(S.en.length<T.maxEn)spawn('tick',e.x+Math.cos(a)*e.r,e.y+Math.sin(a)*e.r)}ring(e.x,e.y,e.r,e.r*1.6,.4,'A',6)}
         if(e.st2<=0&&!S.over){e.st2=5.5;const b=Math.atan2(uy,ux);for(let i=-1;i<=1;i++)shoot(e,b+i*.5,130,9*dm,1)}break}
@@ -741,8 +717,8 @@ function stepPicks(dt){
     if(d<T.rigR+8&&p.t>0&&!S.over){S.picks.splice(i,1);S.pickN=Math.min(14,S.pickN+1);
       if(p.k==='x'){addXp(p.v);sfx('pick',S.pickN)}
       else if(p.k==='s'){S.haul+=p.v;S.texts.push({x:r.x+(Math.random()-.5)*20,y:r.y-20,s:'+'+p.v,life:.6,max:.6,col:'Y',size:14,big:0});sfx('coin')}
-      else if(p.k==='c'){S.cans+=p.v;S.texts.push({x:r.x+(Math.random()-.5)*20,y:r.y-24,s:'+'+p.v+(p.v>1?' CANS':' CAN'),life:.8,max:.8,col:'A',size:16,big:0});sfx('coin');tip('can','Slick canisters. This is what sells. They are heavy, and they go down with the rig.','',4.5,'THE FREQUENCY · 88.8')}
-      else if(p.k==='g'){S.gunk=1;label(r.x,r.y-30,'STAMPED PART','Y',22);ring(r.x,r.y,10,120,.5,'Y',6);S.flash=.3;S.flashCol='Y';sfx('extract');toast("A part stamped with Gunk's mark. It only counts if you get it home.",'warn',4.5)}
+      else if(p.k==='c'){S.cans+=p.v;S.texts.push({x:r.x+(Math.random()-.5)*20,y:r.y-24,s:'+'+p.v+(p.v>1?' CANS':' CAN'),life:.8,max:.8,col:'A',size:16,big:0});sfx('coin');tip('can','Fuel cans. Worth 20 scrap each if you extract. They are heavy, and you lose them all if you lose the rig.','',4.5,'TIP')}
+      else if(p.k==='g'){S.gunk=1;label(r.x,r.y-30,'COLLECTIBLE','Y',22);ring(r.x,r.y,10,120,.5,'Y',6);S.flash=.3;S.flashCol='Y';sfx('extract');toast('A collectible. It only counts if you extract with it.','warn',4.5)}
       else{const h=Math.min(p.v*(S.rk==='garage'?1.6:1),r.max-r.hull);r.hull+=h;if(h>=1)label(r.x,r.y-26,'+'+Math.round(h)+' HULL','A',18);ring(r.x,r.y,10,60,.3,'A',4);sfx('heal')}
       continue}
     if(d>1300)S.picks.splice(i,1)}
@@ -754,26 +730,26 @@ function stepSites(dt){
   const r=S.rig;if(S.over)return;
   for(const p of nearPumps()){if(p.dr)continue;const d=Math.hypot(p.x-r.x,p.y-r.y),tank=p.type==='tank';
     if(tank&&d<T.tankR){S.charge=Math.min(1,S.charge+.12*dt);
-      if(!S.w.spill&&!S.w.orbit&&r.red<=0&&S.mode==='run'){r.hull-=6*dt;r.hurtT=Math.max(r.hurtT,.12);tip('tank','Deep Slick eats the rig unless you carry an Amorphous strain. Get in, siphon, get out.','warn',4.5);if(r.hull<=0){r.hull=0;endRun('dead');return}}}
+      if(!S.w.spill&&!S.w.orbit&&r.red<=0&&S.mode==='run'){r.hull-=6*dt;r.hurtT=Math.max(r.hurtT,.12);tip('tank','A Toxic Tank damages the rig unless you carry a Slime weapon. Get in, drain it, get out.','warn',4.5);if(r.hull<=0){r.hull=0;endRun('dead');return}}}
     if(d<(tank?44:T.pumpR)){p.prog+=dt/(tank?T.tankSecs:T.pumpSecs);if(Math.random()<dt*30){const a=Math.random()*TAU;part(p.x+Math.cos(a)*14,p.y+Math.sin(a)*14,(r.x-p.x)*2.2,(r.y-p.y)*2.2,.4,8,'A')}
       if(p.prog>=1){p.dr=true;ring(p.x,p.y,20,170,.45,'A',7);burst(p.x,p.y,'A',26,360,13,.7);S.shake+=.6;S.flash=.3;S.flashCol='A';sfx('surge');
-        if(tank){S.tanks++;siteReward(p.x,p.y,10,0,R()<.5,4);if(S.mode==='run')S.pendingLv++;dropGunk(p.x,p.y,.6);if(S.mode!=='demo')toast('Tank farm drained. That compound does not come out of a pump. Free mutation.','warn',3.2);addSurge(.25);addHeat(T.heatPump)}
-        else{S.drained++;siteReward(p.x,p.y,8,0,R()<.35,2);if(S.drained>=3)dropGunk(p.x,p.y,.2);if(S.mode!=='demo')toast('Pump drained. The Surge noticed. So did the Consortium.','warn',2.6);addSurge(T.pumpSurge);addHeat(T.heatPump)}
+        if(tank){S.tanks++;siteReward(p.x,p.y,10,0,R()<.5,4);if(S.mode==='run')S.pendingLv++;dropGunk(p.x,p.y,.6);if(S.mode!=='demo')toast('Toxic Tank drained. Four fuel cans and a free upgrade.','warn',3.2);addSurge(.25);addHeat(T.heatPump)}
+        else{S.drained++;siteReward(p.x,p.y,8,0,R()<.35,2);if(S.drained>=3)dropGunk(p.x,p.y,.2);if(S.mode!=='demo')toast('Pump drained. Surge and Heat went up.','warn',2.6);addSurge(T.pumpSurge);addHeat(T.heatPump)}
         swarm(4+Math.floor(S.surge*1.5),'hound')}}
     else p.prog=Math.max(0,p.prog-dt*.4)}
   if(S.mode!=='run')return;
   const k=S.stack,ds=Math.hypot(k.x-r.x,k.y-r.y);
-  if(!k.woke&&ds<640){k.woke=true;toast('The Superstructure. Highest yield in the zone, and they guard it like they know.','',4.5,'THE FREQUENCY');
+  if(!k.woke&&ds<640){k.woke=true;toast('The Stronghold. The biggest payout in the zone, and the heaviest guard.','',4.5,'TIP');
     k.guards=[];for(let i=0;i<4;i++){const a=k.a+i/4*TAU,e=spawn('sentinel',k.x+Math.cos(a)*175,k.y+Math.sin(a)*175);e.guard=1;e.hp=e.max=Math.round(e.max*1.8);k.guards.push(e)}
     for(let i=0;i<3;i++){const a=R()*TAU;spawn('hauler',k.x+Math.cos(a)*110,k.y+Math.sin(a)*110)}
     for(let i=0;i<4;i++){const a=R()*TAU;spawn('sweeper',k.x+Math.cos(a)*220,k.y+Math.sin(a)*220)}}
   k.left=k.woke?k.guards.filter(e=>!e.dead).length:4;
   if(!k.dr){if(ds<T.stackR&&k.left===0){k.prog+=dt/T.stackSecs;if(Math.random()<dt*40){const a=Math.random()*TAU;part(k.x+Math.cos(a)*20,k.y+Math.sin(a)*20,(r.x-k.x)*2,(r.y-k.y)*2,.45,9,'Y')}
       if(k.prog>=1){k.dr=true;S.stackDone=1;siteReward(k.x,k.y,18,30,true,10);for(let i=0;i<3;i++){const a=R()*TAU;spawn('contractor',r.x+Math.cos(a)*(S.viewR+60),r.y+Math.sin(a)*(S.viewR+60))}S.pendingLv++;dropGunk(k.x,k.y,1);
-        banner('STACK CRACKED','Y');ring(k.x,k.y,30,320,.6,'Y',9);burst(k.x,k.y,'Y',44,460,15,.9);S.shake+=1.2;S.flash=.7;S.flashCol='Y';S.hitstop=.15;sfx('full');toast('Now get it home. All of it weighs something.','warn',4);addSurge(.6);addHeat(1.5)}}
+        banner('STRONGHOLD LOOTED','Y');ring(k.x,k.y,30,320,.6,'Y',9);burst(k.x,k.y,'Y',44,460,15,.9);S.shake+=1.2;S.flash=.7;S.flashCol='Y';S.hitstop=.15;sfx('full');toast('Now get it to the Exit. All of it weighs something.','warn',4);addSurge(.6);addHeat(1.5)}}
     else k.prog=Math.max(0,k.prog-dt*.3)}
   const q=S.ramp,d=Math.hypot(q.x-r.x,q.y-r.y);
-  if(!q.hot){if(d<T.rampR){q.prog+=dt/T.callSecs;if(q.prog>=1){q.hot=1;q.left=T.holdSecs;banner('LIFT CALLED','Y');toast('Hold the Ramp. Everything in the zone heard that.','warn',3.5);sfx('surge');S.flash=.4;S.flashCol='Y';S.shake+=.5;ring(q.x,q.y,30,T.holdR,.5,'Y',7);S.spawnT=0;S.wardT=Math.min(S.wardT,1);swarm(4+Math.floor(S.surge*1.5),'hound')}}else q.prog=Math.max(0,q.prog-dt*.6)}
+  if(!q.hot){if(d<T.rampR){q.prog+=dt/T.callSecs;if(q.prog>=1){q.hot=1;q.left=T.holdSecs;banner('EXTRACTION CALLED','Y');toast('Stay in the ring. Everything in the zone is coming for you.','warn',3.5);sfx('surge');S.flash=.4;S.flashCol='Y';S.shake+=.5;ring(q.x,q.y,30,T.holdR,.5,'Y',7);S.spawnT=0;S.wardT=Math.min(S.wardT,1);swarm(4+Math.floor(S.surge*1.5),'hound')}}else q.prog=Math.max(0,q.prog-dt*.6)}
   else{if(d<T.holdR){q.left-=dt;if(q.left<=0)endRun('extract')}else q.left=Math.min(T.holdSecs,q.left+dt*.6)}
 }
 function stepRivals(dt){
@@ -786,7 +762,7 @@ function stepRivals(dt){
     if(v.leave){tx=v.x+Math.cos(v.la)*500;ty=v.y+Math.sin(v.la)*500}
     else{tx=v.tg.x;ty=v.tg.y;const d=Math.hypot(tx-v.x,ty-v.y);
       if(d<56){slow=true;v.prog+=dt/3.6;if(Math.random()<dt*20){const a=Math.random()*TAU;part(tx+Math.cos(a)*14,ty+Math.sin(a)*14,(v.x-tx)*2,(v.y-ty)*2,.4,7,'A')}
-        if(v.prog>=1){v.tg.dr=true;v.cans+=2;v.n++;ring(tx,ty,20,140,.4,'A',5);burst(tx,ty,'A',14,280,11,.6);tip('rival','A Collective rig just drained that pump. Fair game for them. Wreck one and the Ledger hears about it.','',5.5,'THE FREQUENCY')}}}
+        if(v.prog>=1){v.tg.dr=true;v.cans+=2;v.n++;ring(tx,ty,20,140,.4,'A',5);burst(tx,ty,'A',14,280,11,.6);tip('rival','A rival rig just drained that pump. Ram it until it breaks to take its haul, at a cost of 2 Reputation.','',5.5,'TIP')}}}
     const da=angd(Math.atan2(ty-v.y,tx-v.x),v.a);v.a+=clamp(da,-3.2*dt,3.2*dt);const sp=slow?18:(Math.abs(da)>1.2?120:225),k=Math.min(1,3*dt);
     v.vx+=(Math.cos(v.a)*sp-v.vx)*k;v.vy+=(Math.sin(v.a)*sp-v.vy)*k;v.x+=v.vx*dt;v.y+=v.vy*dt;
     const dx=r.x-v.x,dy=r.y-v.y,d=Math.hypot(dx,dy)||1;
@@ -794,8 +770,8 @@ function stepRivals(dt){
       if(v.hitCd<=0&&(r.sp>T.ramMin||r.red>0)){v.hitCd=.5;v.hp-=r.sp*T.ramK*(r.red>0?T.redRam:1)*RIGS[S.rk].ram;v.flash=.12;v.vx+=r.vx*.5;v.vy+=r.vy*.5;if(r.red<=0){r.vx*=.5;r.vy*=.5}
         burst(v.x+nx*18,v.y+ny*18,'Y',8,240,7,.35);S.shake+=.3;sfx('ram');
         if(v.hp<=0){S.burnt++;S.rivals.splice(i,1);siteReward(v.x,v.y,0,v.haul,false,v.cans);burst(v.x,v.y,'V',30,380,14,.8);burst(v.x,v.y,'S',10,200,11,1,2);ring(v.x,v.y,10,160,.45,'V',7);S.shake+=.8;sfx('boom');
-          toast('Rig wrecked. Their haul is on the ground. That is a burnt Ledger: −2.','warn',4.5);continue}
-        if(!v.warned){v.warned=1;toast(v.name+' is a Collective rig. Keep hitting it and the Ledger hears about it.','warn',3.8)}}}
+          toast('Rival wrecked. Its haul is on the ground. Reputation −2.','warn',4.5);continue}
+        if(!v.warned){v.warned=1;toast(v.name+' is a rival rig. Wrecking it costs 2 Reputation.','warn',3.8)}}}
     if(d>1500)S.rivals.splice(i,1);
   }
 }
@@ -866,7 +842,7 @@ function update(dt){
   S.t+=dt;
   if((S.mode==='demo'||S.bot)&&!S.over)botInput();
   stepRig(dt);if(!S.over)addSurge(dt/T.surgeSecs);
-  if(!S.over&&S.mode==='run'&&S.surge>=T.corrodeAt){const r=S.rig;if(!S.corr){S.corr=1;toast('The Surge is eating the rig now. Bad for metal. Get to the Ramp.','warn',5)}
+  if(!S.over&&S.mode==='run'&&S.surge>=T.corrodeAt){const r=S.rig;if(!S.corr){S.corr=1;toast('Surge 9: the Surge itself is damaging the rig now. Get to the Exit.','warn',5)}
     r.hull-=T.corrode*(1+S.surge-T.corrodeAt)*dt;if(Math.random()<dt*14)part(r.x+(Math.random()-.5)*30,r.y+(Math.random()-.5)*30,0,-60,.5,8,'A');if(r.hull<=0){r.hull=0;endRun('dead')}}
   S.fullCd-=dt;stepSpawner(dt);stepWard(dt);stepEnemies(dt);stepRivals(dt);stepWeapons(dt);stepBullets(dt);stepZones(dt);stepPools(dt);stepPicks(dt);stepSites(dt);processReacts();stepFx(dt);
   let j=0;const en=S.en;for(let i=0;i<en.length;i++)if(!en[i].dead)en[j++]=en[i];en.length=j;
@@ -874,7 +850,7 @@ function update(dt){
   else if(S.pendingLv>0&&S.state==='play'&&!S.over){S.state='levelup';S.choices=genChoices()}
 }
 
-const API={T,E,W,UP,GARAGE,GUIDE,INTRO,RIGS,sitesNear,poolAt,EVO,GUNK,CONTRACTS,dump,rollContracts,get S(){return S},get META(){return META},newRun,update,choose,redline,genChoices,contractProg,garageCost};
+const API={T,E,W,UP,GARAGE,GUIDE,RIGS,sitesNear,poolAt,EVO,GUNK,CONTRACTS,dump,rollContracts,get S(){return S},get META(){return META},newRun,update,choose,redline,genChoices,contractProg,garageCost};
 globalThis.__SUMP=API;
 if(HEADLESS)return;
 
@@ -1009,7 +985,7 @@ SP.sweeper=mk(42,42,c=>{c.strokeStyle='#c9dad6';c.lineWidth=3.2;c.lineCap='round
   c.fillStyle='#0d1413';circ(c,0,0,9.5);c.fillStyle='#eef6f4';circ(c,0,0,8.5);c.fillStyle='#5fe0d0';c.beginPath();c.arc(0,0,6.4,0,TAU);c.arc(0,0,4.8,0,TAU,true);c.fill();c.fillStyle='#10100c';circ(c,2,0,3.6);c.fillStyle='#ffc832';circ(c,2.6,0,2)});
 SP.hauler=mk(70,56,c=>{c.fillStyle='#16181a';rr(c,-27,-26,54,9,3);rr(c,-27,17,54,9,3);c.fillStyle='#3c4244';for(let x=-24;x<26;x+=5){c.fillRect(x,-26,1.6,9);c.fillRect(x,17,1.6,9)}
   c.fillStyle='#0d1413';rr(c,-25,-19.5,50,39,7);const g=c.createLinearGradient(0,-18,0,18);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#b9cdc8');c.fillStyle=g;rr(c,-24,-18.5,48,37,6);
-  c.fillStyle='#5fe0d0';c.fillRect(-24,-4,48,8);c.fillStyle='#0d1413';c.font='700 7px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('W A R D',-3,.5);
+  c.fillStyle='#5fe0d0';c.fillRect(-24,-4,48,8);c.fillStyle='#0d1413';c.font='700 7px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('S E C',-3,.5);
   c.fillStyle='#d6e4e0';rr(c,-18,-14,16,8,2);rr(c,-18,6,16,8,2);c.fillStyle='#10100c';rr(c,12,-9,9,18,3);c.fillStyle='#ffc832';circ(c,17,0,3);
   c.fillStyle='#565e60';poly(c,[24,-16,34,-20,33,-13,26,-9]);poly(c,[24,16,34,20,33,13,26,9]);
   c.fillStyle='#ffc832';for(let i=0;i<4;i++)poly(c,[-24,-18+i*9.4,-21,-18+i*9.4,-24,-13.5+i*9.4])});
@@ -1063,7 +1039,7 @@ function render(){
       if(q.g){c.font=`${q.size}px "Rubik Spray Paint",Impact,sans-serif`;c.globalAlpha=.4;c.fillStyle=rgb(q.c,1);c.fillText(q.s,0,0)}else{c.font=`${q.size}px "Saira Stencil One","Arial Narrow",sans-serif`;c.globalAlpha=.17;c.fillStyle='#f4ecd8';c.fillText(q.s,0,0)}
       c.globalAlpha=1;base()}
   }
-  if(vis(0,0,160)){c.globalAlpha=.45;c.strokeStyle='#ffc832';c.lineWidth=3;c.setLineDash([14,10]);c.strokeRect(-70,-50,140,100);c.setLineDash([]);c.font='34px "Saira Stencil One","Arial Narrow",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffc832';c.fillText("GUNK'S",0,0);c.globalAlpha=1}
+  if(vis(0,0,160)){c.globalAlpha=.45;c.strokeStyle='#ffc832';c.lineWidth=3;c.setLineDash([14,10]);c.strokeRect(-70,-50,140,100);c.setLineDash([]);c.font='34px "Saira Stencil One","Arial Narrow",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffc832';c.fillText('START',0,0);c.globalAlpha=1}
   for(const f of feats)for(const p of f.pools){if(!vis(p.x,p.y,p.r*2.4))continue;c.fillStyle='#0d1c08';for(const b of p.b)circ(c,b.x,b.y,b.r);c.fillStyle='#1c3a10';for(const b of p.b)circ(c,b.x,b.y,b.r*.72);
     const pf=(p.fireT||0)>t,pl=(p.liveT||0)>t,spent=(p.coolT||0)>t&&!pf&&!pl;add();const pu=.7+.3*Math.sin(t*2+p.x);
     if(!spent){for(const b of p.b)glow('A',b.x,b.y,b.r*1.9,.2*pu);glow('A',p.x,p.y,p.r*.7,.5*pu)}
@@ -1085,14 +1061,14 @@ function render(){
       c.fillStyle='#16110b';circ(c,p.x,p.y,18);c.fillStyle=p.dr?'#1d2416':'#eaff9a';circ(c,p.x,p.y,10);
       if(!p.dr){add();glow('A',p.x,p.y,50,.9);c.globalAlpha=.7;c.strokeStyle=rgb('A',1);c.lineWidth=2.5;c.setLineDash([8,8]);c.lineDashOffset=-t*30;c.beginPath();c.arc(p.x,p.y,44,0,TAU);c.stroke();c.setLineDash([]);
         if(p.prog>0){c.globalAlpha=1;c.lineWidth=7;c.beginPath();c.arc(p.x,p.y,44,-Math.PI/2,-Math.PI/2+TAU*p.prog);c.stroke()}nor();
-        c.font='700 12px "Barlow Condensed","Arial Narrow",sans-serif';c.fillStyle=rgb('A',.9);c.fillText(p.prog>0?'SIPHONING':'TANK FARM · PARK ON THE VALVE',p.x,p.y+R0+14)}
+        c.font='700 12px "Barlow Condensed","Arial Narrow",sans-serif';c.fillStyle=rgb('A',.9);c.fillText(p.prog>0?'DRAINING':'TOXIC TANK · PARK ON THE VALVE',p.x,p.y+R0+14)}
       continue}
     c.fillStyle='rgba(0,0,0,.4)';circ(c,p.x+4,p.y+5,30);c.fillStyle='#2b241b';c.beginPath();for(let i=0;i<6;i++){const a=p.a+i/6*TAU;c.lineTo(p.x+Math.cos(a)*29,p.y+Math.sin(a)*29)}c.closePath();c.fill();
     c.strokeStyle='#4b4032';c.lineWidth=6;for(let i=0;i<3;i++){const a=p.a+i/3*TAU;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+Math.cos(a)*40,p.y+Math.sin(a)*40);c.stroke()}
     c.fillStyle='#16110b';circ(c,p.x,p.y,16);c.fillStyle=p.dr?'#1d2416':'#a4f04a';circ(c,p.x,p.y,11);
     if(!p.dr){c.fillStyle='#eaff9a';circ(c,p.x-3,p.y-3,4);add();const pu=.75+.25*Math.sin(t*4);glow('A',p.x,p.y,70*pu,.8);c.globalAlpha=.55;c.strokeStyle=rgb('A',1);c.lineWidth=2.5;c.setLineDash([10,9]);c.lineDashOffset=-t*30;c.beginPath();c.arc(p.x,p.y,T.pumpR,0,TAU);c.stroke();c.setLineDash([]);
       if(p.prog>0){c.globalAlpha=1;c.lineWidth=7;c.beginPath();c.arc(p.x,p.y,T.pumpR,-Math.PI/2,-Math.PI/2+TAU*p.prog);c.stroke()}nor();
-      c.font='700 12px "Barlow Condensed","Arial Narrow",sans-serif';c.fillStyle=rgb('A',.9);c.fillText(p.prog>0?'SIPHONING':'PARK TO SIPHON',p.x,p.y+T.pumpR+15)}}
+      c.font='700 12px "Barlow Condensed","Arial Narrow",sans-serif';c.fillStyle=rgb('A',.9);c.fillText(p.prog>0?'DRAINING':'PUMP · PARK TO DRAIN',p.x,p.y+T.pumpR+15)}}
   {const k=S.stack;if(S.mode==='run'&&vis(k.x,k.y,320)){if(!META.fg.stack)discover('stack');
     const oct=(rad,ox,oy)=>{c.beginPath();for(let i=0;i<8;i++){const a=k.a+i/8*TAU;c.lineTo(k.x+ox+Math.cos(a)*rad,k.y+oy+Math.sin(a)*rad)}c.closePath()};
     c.fillStyle='rgba(0,0,0,.45)';oct(158,8,10);c.fill();c.fillStyle='#231d15';oct(155,0,0);c.fill();c.strokeStyle='#ffc832';c.lineWidth=4;c.setLineDash([16,12]);c.stroke();c.setLineDash([]);
@@ -1104,7 +1080,7 @@ function render(){
     c.fillStyle='#17120c';circ(c,k.x,k.y,36);c.fillStyle=k.dr?'#2a241b':lock?'#7a2a22':'#ffc832';circ(c,k.x,k.y,24);
     if(!k.dr){add();const pu=.75+.25*Math.sin(t*4),col=lock?'R':'Y';glow(col,k.x,k.y,150*pu,.7);c.globalAlpha=.75;c.strokeStyle=rgb(col,1);c.lineWidth=3;c.setLineDash([10,9]);c.lineDashOffset=-t*30;c.beginPath();c.arc(k.x,k.y,T.stackR,0,TAU);c.stroke();c.setLineDash([]);
       if(k.prog>0){c.globalAlpha=1;c.lineWidth=8;c.beginPath();c.arc(k.x,k.y,T.stackR,-Math.PI/2,-Math.PI/2+TAU*k.prog);c.stroke()}nor()}
-    c.font='24px "Saira Stencil One","Arial Narrow",sans-serif';c.fillStyle=lock?'#ff4d42':'#ffc832';c.fillText(k.dr?'THE STACK · CRACKED':lock?'LOCKED · KILL '+k.left+' SENTINEL'+(k.left>1?'S':''):'THE STACK · PARK ON THE CORE',k.x,k.y+180)}}
+    c.font='24px "Saira Stencil One","Arial Narrow",sans-serif';c.fillStyle=lock?'#ff4d42':'#ffc832';c.fillText(k.dr?'STRONGHOLD · LOOTED':lock?'LOCKED · DESTROY '+k.left+' BEAM TURRET'+(k.left>1?'S':''):'STRONGHOLD · PARK ON THE CORE',k.x,k.y+180)}}
   {const q=S.ramp;if(S.mode==='run'&&vis(q.x,q.y,280)){if(!META.fg.ramp&&vis(q.x,q.y,-40))discover('ramp');
     c.fillStyle='#1c1710';c.fillRect(q.x-52,q.y-52,104,104);c.strokeStyle='#ffc832';c.lineWidth=4;c.strokeRect(q.x-52,q.y-52,104,104);
     c.fillStyle='#ffc832';for(let i=0;i<3;i++){const o=((t*40+i*30)%90)-45;c.globalAlpha=.9-Math.abs(o)/60;poly(c,[q.x-26,q.y+o+10,q.x,q.y+o-8,q.x+26,q.y+o+10,q.x+26,q.y+o+18,q.x,q.y+o,q.x-26,q.y+o+18])}c.globalAlpha=1;
@@ -1113,7 +1089,7 @@ function render(){
     const rad=q.hot?T.holdR:T.rampR,pg=q.hot?1-q.left/T.holdSecs:q.prog;
     c.globalAlpha=.7;c.strokeStyle=rgb('Y',1);c.lineWidth=3;c.setLineDash([12,10]);c.lineDashOffset=t*36;c.beginPath();c.arc(q.x,q.y,rad,0,TAU);c.stroke();c.setLineDash([]);
     if(pg>0){c.globalAlpha=1;c.lineWidth=8;c.beginPath();c.arc(q.x,q.y,rad,-Math.PI/2,-Math.PI/2+TAU*pg);c.stroke()}nor();
-    c.font='20px "Saira Stencil One","Arial Narrow",sans-serif';c.fillStyle='#ffc832';c.fillText(q.hot?'STAY INSIDE THE RING':q.prog>0?'CALLING THE LIFT':'THE RAMP · PARK TO CALL THE LIFT',q.x,q.y+rad+24)}}
+    c.font='20px "Saira Stencil One","Arial Narrow",sans-serif';c.fillStyle='#ffc832';c.fillText(q.hot?'STAY INSIDE THE RING':q.prog>0?'CALLING EXTRACTION':'EXIT · PARK TO CALL EXTRACTION',q.x,q.y+rad+24)}}
   // pickups
   add();for(const p of S.picks){if(!vis(p.x,p.y,20))continue;const b=1+.2*Math.sin(t*9+p.x);if(p.k==='x')glow('A',p.x,p.y,(9+p.v*2.5)*b,.95);else if(p.k==='s')glow('Y',p.x,p.y,13*b,.8);else if(p.k==='c'){glow('A',p.x,p.y,26*b,.9);glow('Y',p.x,p.y,12,.7)}else if(p.k==='g'){glow('Y',p.x,p.y,48*b,.9);glow('W',p.x,p.y,20,.8)}else glow('W',p.x,p.y,22*b,.8)}nor();
   for(const p of S.picks){if(!vis(p.x,p.y,20))continue;if(p.k==='s'){c.fillStyle='#ffc832';c.translate(p.x,p.y);c.rotate(p.crate?p.x:p.x+t*3);const z=p.crate?6:3.4;if(p.crate)c.fillStyle='#b8893c';c.fillRect(-z,-z,z*2,z*2);c.fillStyle=p.crate?'#e0b25a':'#fff3b0';c.fillRect(-z,-z,z*2,z*.65);base()}
@@ -1138,12 +1114,12 @@ function render(){
     if(e.flash>0)glow('W',e.x,e.y,e.r*1.9,.95);nor();
     if(S.mode==='run'&&GUIDE[e.type]){if(!META.fg[e.type]&&vis(e.x,e.y,-20))discover(e.type);
       if((UI.tags[e.type]||0)>t&&!(e.freight&&e.passive)){c.font='700 11px "Barlow Condensed","Arial Narrow",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';const nm=GUIDE[e.type].name.toUpperCase();c.strokeText(nm,e.x,e.y-e.r-16);c.fillStyle=rgb(GUIDE[e.type].sec==='ward'?'T':'A',1);c.fillText(nm,e.x,e.y-e.r-16)}}
-    if(e.freight&&e.passive){c.font='700 11px "Barlow Condensed","Arial Narrow",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=rgb('T',.95);c.fillText('PATROL · FREIGHT',e.x,e.y-e.r-10)}
+    if(e.freight&&e.passive){c.font='700 11px "Barlow Condensed","Arial Narrow",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=rgb('T',.95);c.fillText('PATROL · 2 FUEL CANS',e.x,e.y-e.r-10)}
     if(e.hp<e.max&&e.r>=15&&!E[e.type].boss){c.fillStyle='rgba(0,0,0,.7)';c.fillRect(e.x-e.r,e.y-e.r-8,e.r*2,3.5);c.fillStyle='#ff4d42';c.fillRect(e.x-e.r,e.y-e.r-8,e.r*2*e.hp/e.max,3.5)}}
   // other people's rigs
   for(const v of S.rivals){if(!vis(v.x,v.y,90))continue;if(!META.fg.rival)discover('rival');c.fillStyle='rgba(0,0,0,.45)';c.translate(v.x+4,v.y+7);c.rotate(v.a);ell(c,0,0,30,17);base();
     spr(SP.rigs.rival,v.x,v.y,v.a,1);base();add();glow('Y',v.x+Math.cos(v.a)*24,v.y+Math.sin(v.a)*24,16,.7);if(v.flash>0)glow('W',v.x,v.y,50,.9);nor();
-    c.font='700 11px "Barlow Condensed","Arial Narrow",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#8fc0d9';c.fillText('COLLECTIVE · '+v.name,v.x,v.y-32);
+    c.font='700 11px "Barlow Condensed","Arial Narrow",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#8fc0d9';c.fillText(v.name,v.x,v.y-32);
     if(v.hp<80){c.fillStyle='rgba(0,0,0,.7)';c.fillRect(v.x-20,v.y-25,40,3.5);c.fillStyle='#8fc0d9';c.fillRect(v.x-20,v.y-25,40*Math.max(0,v.hp)/80,3.5)}
     if(v.tg&&v.prog>0&&!v.tg.dr){add();c.globalAlpha=.9;c.strokeStyle='#8fc0d9';c.lineWidth=5;c.beginPath();c.arc(v.tg.x,v.tg.y,T.pumpR-8,-Math.PI/2,-Math.PI/2+TAU*v.prog);c.stroke();nor()}}
   // the rig
@@ -1189,9 +1165,9 @@ function render(){
       const ax=clamp(sx,m,V.w-m),ay=clamp(sy,top,bot),a=Math.atan2(sy-ay,sx-ax),d=Math.round(Math.hypot(wx-r.x,wy-r.y)/10);
       c.translate(ax,ay);c.rotate(a);add();c.globalAlpha=.9;c.drawImage(GL[col],-26,-26,52,52);nor();c.fillStyle=rgb(col,1);poly(c,[16,0,-8,-11,-3,0,-8,11]);c.rotate(-a);
       c.font='700 12px "Barlow Condensed","Arial Narrow",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.9)';const ty=ay<V.h/2?20:-20;c.strokeText(txt+' '+d+'m',0,ty);c.fillStyle=rgb(col,1);c.fillText(txt+' '+d+'m',0,ty);c.translate(-ax,-ay)};
-    arrow(S.ramp.x,S.ramp.y,'Y','RAMP');
-    if(!S.stack.dr)arrow(S.stack.x,S.stack.y,'W','STACK');
-    for(const p of S.picks)if(p.k==='g')arrow(p.x,p.y,'Y','PART');
+    arrow(S.ramp.x,S.ramp.y,'Y','EXIT');
+    if(!S.stack.dr)arrow(S.stack.x,S.stack.y,'W','STRONGHOLD');
+    for(const p of S.picks)if(p.k==='g')arrow(p.x,p.y,'Y','COLLECTIBLE');
     let bp=null,bd=1e9;for(const p of nearPumps()){if(p.dr)continue;const d=Math.hypot(p.x-r.x,p.y-r.y);if(d<bd){bd=d;bp=p}}if(bp)arrow(bp.x,bp.y,'A',bp.type==='tank'?'TANK':'PUMP');
     if(S.boss&&!S.boss.dead)arrow(S.boss.x,S.boss.y,'T','BOSS');
     const j=UI.stick;if(j.id!==null){c.globalAlpha=.3;c.strokeStyle='#f4ecd8';c.lineWidth=3;c.beginPath();c.arc(j.ox,j.oy,46,0,TAU);c.stroke();c.globalAlpha=.6;c.fillStyle='#ffc832';circ(c,j.x,j.y,20);c.globalAlpha=1}
@@ -1211,21 +1187,21 @@ function hud(dt){
   const hb=Math.round((S.heat%1)*100)+'%';if(UI.last.hb!==hb){UI.last.hb=hb;$('heatbar').style.width=hb}
   const wv=Math.round(S.wt*20)*5+'%';if(UI.last.wv!==wv){UI.last.wv=wv;$('wtbar').style.width=wv;$('cargo').classList.toggle('heavy',S.wt>=.6)}
   const dv=S.haul>=20||S.cans>0;if(UI.last.dv!==dv){UI.last.dv=dv;$('dump').hidden=!dv}
-  {const q=S.ramp;set('hold',q.hot?(Math.hypot(q.x-r.x,q.y-r.y)<T.holdR?'LIFT IN '+Math.ceil(q.left):'GET BACK IN THE RING'):'')}
+  {const q=S.ramp;set('hold',q.hot?(Math.hypot(q.x-r.x,q.y-r.y)<T.holdR?'EXTRACT IN '+Math.ceil(q.left):'GET BACK IN THE RING'):'')}
   const sw=Math.round((S.surge-lv)*100)+'%';if(UI.last.sw!==sw){UI.last.sw=sw;$('surgebar').style.width=sw}
   const cp=Math.min(S.contract.n,contractProg()),ct='Contract: '+S.contract.s+' · '+cp+'/'+S.contract.n+' · +'+S.contract.pay;if(UI.last.ct!==ct){UI.last.ct=ct;$('contract').textContent=ct;$('contract').classList.toggle('done',cp>=S.contract.n)}
   const cb=S.combo>=5?'×'+S.combo:'';if(UI.last.cb!==cb){UI.last.cb=cb;const el=$('combo');el.textContent=cb;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
   const b=S.boss&&!S.boss.dead?S.boss:null;if($('boss').hidden!==!b)$('boss').hidden=!b;if(b){set('bossn',E[b.type].name);$('bossb').style.width=Math.max(0,b.hp/b.max*100)+'%'}
-  const ch=Math.round(S.charge*50)/50;if(UI.last.ch!==ch){UI.last.ch=ch;const el=$('red');el.style.setProperty('--c',r.red>0?r.red/T.redTime:ch);el.classList.toggle('ready',ch>=1&&r.red<=0);if(ch>=1&&!META.seenRed&&S.t>3){META.seenRed=true;toast('Redline is ready. Hit the button and plough through them.','warn',3.4)}}
+  const ch=Math.round(S.charge*50)/50;if(UI.last.ch!==ch){UI.last.ch=ch;const el=$('red');el.style.setProperty('--c',r.red>0?r.red/T.redTime:ch);el.classList.toggle('ready',ch>=1&&r.red<=0);if(ch>=1&&!META.seenRed&&S.t>3){META.seenRed=true;toast('Boost is ready. Hit the button: two seconds of speed, and nothing can hurt you.','warn',3.4)}}
   if(r.red>0)$('red').style.setProperty('--c',r.red/T.redTime);
   if(UI.last.bv!==S.buildV){UI.last.bv=S.buildV;let h='';for(const k in S.w)h+=S.evo[k]?`<span class="E">${EVO[k].name}</span>`:`<span class="${W[k].s}">${W[k].name} ${S.w[k]}</span>`;$('build').innerHTML=h}
   UI.toastT-=dt;if(UI.toastT<=0&&S.toasts.length){const q=S.toasts.shift(),el=$('toast');el.className='on '+q.cls;el.innerHTML=(q.small?'<small></small>':'')+'<span></span>';if(q.small)el.firstChild.textContent=q.small;el.lastChild.textContent=q.s;UI.toastT=q.dur;UI.toastOn=true}
   else if(UI.toastT<=.3&&UI.toastOn){UI.toastOn=false;$('toast').classList.remove('on')}
   if(S.banner){const el=$('banner');el.textContent=S.banner.s;el.style.color=rgb(S.banner.col,1);el.classList.remove('on');void el.offsetWidth;el.classList.add('on');S.banner=null}
   // first-run pointers
-  if(!META.seen&&S.state==='play'){if(S.hint===0&&S.t>.6){S.hint=1;toast('Drag anywhere to drive. Hit the small ones at speed.','',4,'THE FREQUENCY · 88.8')}
-    else if(S.hint===1&&S.t>14){S.hint=2;toast('Park on a pump to siphon it. Park on the Ramp to call the lift, then hold it.','',5,'THE FREQUENCY · 88.8')}
-    else if(S.hint===2&&S.t>30){S.hint=3;META.seen=true;saveMeta();toast('Lose the rig and you keep a fifth of the scrap and none of the canisters. Know when to leave.','',5,'THE FREQUENCY · 88.8')}}
+  if(!META.seen&&S.state==='play'){if(S.hint===0&&S.t>.6){S.hint=1;toast('Drag anywhere to drive. Ram small enemies at speed.','',4,'TIP')}
+    else if(S.hint===1&&S.t>14){S.hint=2;toast('Park on a pump to drain it. Park on the Exit to call extraction, then stay in the ring.','',5,'TIP')}
+    else if(S.hint===2&&S.t>30){S.hint=3;META.seen=true;saveMeta();toast('Lose the rig and you keep a fifth of the scrap and none of the fuel cans. Know when to leave.','',5,'TIP')}}
 }
 const ICON={
   arc:'<path d="M34 4 14 32h12l-6 22 22-30H30z" fill="currentColor"/>',
@@ -1245,103 +1221,93 @@ const pips=(n,m)=>`<span class="pips">${Array.from({length:m},(_,i)=>`<i class="
 function show(name,html,cls){const keep=name&&name===UI.shown?$scr.scrollTop:0;UI.shown=name;$scr.hidden=!name;$scr.className=cls||'';$scr.innerHTML=name?`<div class="in">${html}</div>`:'';if(name)$scr.scrollTop=keep}
 const rigImg=k=>`<img src="${RIGURL[k]}" alt="" width="96" height="64">`;
 const pct=v=>Math.round(v*100)+'%';
-function discover(k){const g=GUIDE[k];if(!g||META.fg[k])return;META.fg[k]=1;UI.tags[k]=S.t+7;if(S.toasts.length<7)S.toasts.push({s:g.tip||g.we,cls:'',dur:3.4,small:'FIELD GUIDE · '+g.name.toUpperCase()});saveMeta()}
+function discover(k){const g=GUIDE[k];if(!g||META.fg[k])return;META.fg[k]=1;UI.tags[k]=S.t+7;if(S.toasts.length<7)S.toasts.push({s:g.tip,cls:'',dur:3.4,small:'NEW · '+g.name.toUpperCase()});saveMeta()}
 function guideCount(){let n=0,t=0;for(const k in GUIDE){t++;if(GUIDE[k].sec==='word'||META.fg[k])n++}return[n,t]}
 function thumb(k){const src=k==='rival'?SP.rigs.rival:SP[k];if(!src||!src.toDataURL)return'';UI.th=UI.th||{};if(UI.th[k]===undefined){try{UI.th[k]=src.toDataURL()}catch(e){UI.th[k]=''}}return UI.th[k]?`<img src="${UI.th[k]}" alt="">`:''}
-// Public notices arrive one at a time, after a run, not as a cold open. noticeDue() hands out the next one when enough runs are done.
-const noticeHtml=i=>`<div class="crumb"><div class="notice"><span>Promethex Fuel Systems Consortium</span><b>Public notice ${i+1} of ${INTRO.length}</b><p>${esc(INTRO[i].they)}</p></div><div class="wesay"><span>What that means</span><p>${esc(INTRO[i].we)}</p></div></div>`;
-function noticeDue(){const i=META.notes|0;if(i>=INTRO.length||META.runs<INTRO[i].at)return -1;META.notes=i+1;saveMeta();return i}
-function vNotices(){
-  const n=Math.min(META.notes|0,INTRO.length);let h='';for(let i=0;i<n;i++)h+=noticeHtml(i);
-  show('notices',`<span class="corpline">Public notices · ${n} of ${INTRO.length}</span><h2 class="hd">What they told us</h2>${h}${n<INTRO.length?'<p class="small note">More turn up as you keep running.</p>':''}<button class="btn" data-a="title">Back</button>`,'dim');
-}
 function vGuide(){
   const[n,t]=guideCount();let h='';
-  for(const[sec,title]of[['word','Words you will hear'],['zone','The zone'],['ward','The Consortium'],['place','Places and things']]){h+=`<h2 class="hd sm">${title}</h2><div class="fgl">`;
+  for(const[sec,title]of[['word','Basics'],['zone','Creatures · come with the Surge'],['ward','Security · comes with Heat'],['place','Places and pickups']]){h+=`<h2 class="hd sm">${title}</h2><div class="fgl">`;
     for(const k in GUIDE){const g=GUIDE[k];if(g.sec!==sec)continue;
-      h+=sec==='word'||META.fg[k]?`<div class="fg ${sec}">${thumb(k)}<div><strong>${esc(g.name)}</strong><p class="they"><b>They say</b>${esc(g.they)}</p><p class="we"><b>We say</b>${esc(g.we)}</p>${g.tip?`<p class="tipl"><b>Do</b>${esc(g.tip)}</p>`:''}</div></div>`:`<div class="fg no"><div><strong>Not met yet</strong></div></div>`}
+      h+=sec==='word'||META.fg[k]?`<div class="fg ${sec}">${thumb(k)}<div><strong>${esc(g.name)}</strong><p class="tipl">${esc(g.tip)}</p></div></div>`:`<div class="fg no"><div><strong>Not met yet</strong></div></div>`}
     h+='</div>'}
-  show('guide',`<span class="corpline">Field guide · ${n} of ${t}</span><h2 class="hd">What things are</h2><p class="small note">Teal is how the Consortium words it. Green is how the Sump does. Entries fill in as you meet things out there.</p>${h}<button class="btn" data-a="title">Back</button>`,'dim');
+  show('guide',`<span class="corpline">Guide · ${n} of ${t}</span><h2 class="hd">What things do</h2><p class="small note">Entries fill in the first time you meet something in a run.</p>${h}<button class="btn" data-a="title">Back</button>`,'dim');
 }
 function vTitle(){
   const b=META.best;
-  show('title',`<div class="logo"><span class="corpline">Promethex Consortium · Residual Zone</span><h1>The<br>Sump</h1><h2>SURGE RUNNER</h2></div>
+  show('title',`<div class="logo"><span class="corpline">Gameplay prototype · placeholder names</span><h1>Surge<br>Runner</h1></div>
   <div class="spacer"></div>
-  <p class="pitch">Drive in. Fill the tank. Get out before the Surge does.</p>
-  <button class="btn go" data-a="run">Go deep</button>
-  <div class="row"><button class="btn ghost" data-a="garage">Garage · <b>${META.bank}</b></button><button class="btn ghost" data-a="board">Board · <b>${META.ledger|0}</b></button></div>
-  <div class="row"><button class="btn ghost" data-a="how">How to run</button><button class="btn ghost" data-a="guide">Guide · <b>${guideCount()[0]}/${guideCount()[1]}</b></button></div>
-  ${META.notes?`<button class="linkbtn" data-a="notices">Public notices · ${Math.min(META.notes,INTRO.length)}/${INTRO.length}</button>`:''}
-  <p class="small">${META.runs?`Runs ${META.runs} · Deepest Surge ${b.surge} · Best haul out ${b.out} · Gunk's trail ${META.gunk}/${GUNK.length}`:'One thumb drives. Three minutes a run.'}</p>`,'title');
+  <p class="pitch">Drive in. Grab the loot. Get out before the Surge gets you.</p>
+  <button class="btn go" data-a="run">Start run</button>
+  <div class="row"><button class="btn ghost" data-a="garage">Upgrades · <b>${META.bank}</b></button><button class="btn ghost" data-a="board">Progress · <b>${META.ledger|0}</b></button></div>
+  <div class="row"><button class="btn ghost" data-a="how">How to play</button><button class="btn ghost" data-a="guide">Guide · <b>${guideCount()[0]}/${guideCount()[1]}</b></button></div>
+  <p class="small">${META.runs?`Runs ${META.runs} · Highest Surge ${b.surge} · Best haul ${b.out} · Collectibles ${META.gunk}/${GUNK.length}`:'One thumb drives. Three minutes a run.'}</p>`,'title');
 }
 function vHow(){
-  show('how',`<h2 class="hd">How to run</h2><div class="how">
-  <div><b>WHO IS TALKING.</b> <span class="A">Green</span> messages are the Frequency, the Sump's radio. <span style="color:var(--corp)">Teal</span> messages are the Consortium. Believe the green.</div>
-  <div><b>DRIVE.</b> Drag anywhere. The rig follows your thumb. Hit small things at speed and they pop. Hit them slow and they bite.</div>
-  <div><b>MUTATE.</b> Green Slick fills the tank. Every fill, the rig takes on a strain. Four slots, no take-backs. Take one to level 5 with the right second strain aboard and it takes a final form.</div>
-  <div><b>REACT.</b> <span class="V">Hot</span> + <span class="C">Charged</span> detonates. <span class="A">Coated</span> + <span class="V">Hot</span> is a Tar Fire. <span class="A">Coated</span> + <span class="C">Charged</span> is a Live Wire. All three is a Full Remediation. The Slick pools on the road burn and carry a charge too.</div>
-  <div><b>TWO CLOCKS.</b> The <span class="A">Surge</span> rises with time and with everything you drain. It brings the wildlife and multiplies your haul. <span style="color:var(--corp)">Heat</span> rises when you take what is the Consortium's. Under Heat 1 their patrols leave you alone.</div>
-  <div><b>SITES.</b> Sites pay in Slick canisters, and canisters are what sells. Pumps are quick. Tank farms give a free mutation but eat the rig unless you carry Amorphous. The Stack is far, guarded, and worth it.</div>
-  <div><b>CARGO.</b> Canisters are heavy and scrap adds up. A full bed slows the rig and loosens the steering. DUMP drops half and gives you a kick.</div>
-  <div><b>OTHER RIGS.</b> Collective rigs drain pumps too. Ram one until it breaks and its haul is yours, and your Ledger burns.</div>
-  <div><b>GET OUT.</b> Park on the Ramp to call the lift, then stay in the ring for 12 seconds while everything comes for you. Lose the rig and you keep a fifth of the scrap and none of the canisters.</div>
-  <div><b>REDLINE.</b> Kills charge the button. Hit it and nothing can touch you for two seconds.</div>
-  <div><b>LEDGER.</b> Getting out earns standing. Standing gets you lent better rigs.</div></div>
+  show('how',`<h2 class="hd">How to play</h2><div class="how">
+  <div><b>DRIVE.</b> Drag anywhere. The rig follows your thumb. Ram small enemies at speed and they die. Hit them slowly and they hurt you. The roof gun fires on its own.</div>
+  <div><b>LEVEL UP.</b> Green XP globs fill the bar. Every full bar is a pick of one upgrade. You can hold four weapons and picks are permanent. A weapon at level 5, with a weapon of its partner element aboard, can take a final form.</div>
+  <div><b>ELEMENTS.</b> Each weapon marks enemies. <span class="C">Electric</span> leaves them Shocked (they take 20% more damage). <span class="V">Fire</span> leaves them Burning. <span class="A">Slime</span> leaves them Slimed (20% slower).</div>
+  <div><b>REACTIONS.</b> Two marks on one enemy react. <span class="V">Burning</span> + <span class="C">Shocked</span> is an Explosion. <span class="A">Slimed</span> + <span class="V">Burning</span> is a Fire Patch. <span class="A">Slimed</span> + <span class="C">Shocked</span> is a Chain Stun. All three is a Mega Blast. Slime pools on the road burn and carry a charge too.</div>
+  <div><b>TWO CLOCKS.</b> <span class="A">Surge</span> is the danger level. It rises with time and with every site you drain, brings more creatures, and multiplies your haul. <span style="color:var(--corp)">Heat</span> is the Security alert level. It rises when you drain sites or attack Security. Under Heat 1 patrols leave you alone.</div>
+  <div><b>SITES.</b> Sites pay in fuel cans, worth 20 scrap each. Pumps are quick. Toxic Tanks give a free upgrade but damage the rig unless you carry a Slime weapon. The Stronghold is far, guarded, and pays the most.</div>
+  <div><b>CARGO.</b> Fuel cans are heavy and scrap adds up. A full load slows the rig and loosens the steering. DUMP drops half and gives a burst of speed.</div>
+  <div><b>RIVALS.</b> Rival rigs drain pumps too. Ram one until it breaks to take its haul, at a cost of 2 Reputation.</div>
+  <div><b>EXTRACT.</b> Park on the Exit to call extraction, then stay in the ring for 12 seconds while everything comes for you. Lose the rig and you keep a fifth of the scrap and none of the fuel cans.</div>
+  <div><b>BOOST.</b> Kills charge the button. Hit it for two seconds of speed in which nothing can hurt you and you ram four times as hard.</div>
+  <div><b>REPUTATION.</b> Extracting and finishing contracts earns Reputation. Reputation unlocks rigs.</div></div>
   <button class="btn" data-a="title">Got it</button>`,'dim');
 }
 function vGarage(){
   let h='';for(const k in GARAGE){const g=GARAGE[k],l=META.up[k]||0,cost=garageCost(k,l),full=l>=g.max;
     h+=`<div class="it"><div><strong>${g.name}</strong><span class="U">${pips(l,g.max)}</span><p>${g.d}</p></div><button class="btn" data-a="buy" data-k="${k}" ${full||META.bank<cost?'disabled':''}>${full?'Maxed':cost}</button></div>`}
-  show('garage',`<span class="corpline">Gunk's Garage · under new management</span><h2 class="hd">Scrap banked: ${META.bank}</h2><p class="small note">Whatever you bolt on here goes on every rig, every run.</p><div class="shop">${h}</div><button class="btn" data-a="title">Back</button>`,'dim');
+  show('garage',`<span class="corpline">Permanent upgrades</span><h2 class="hd">Scrap banked: ${META.bank}</h2><p class="small note">These apply to every rig, every run.</p><div class="shop">${h}</div><button class="btn" data-a="title">Back</button>`,'dim');
 }
 function vRoll(){
   const led=META.ledger|0;if(led<RIGS[META.rig].need)META.rig='garage';
   let h='';for(const k in RIGS){const g=RIGS[k],open=led>=g.need,on=META.rig===k;
-    h+=`<button class="rigc ${on?'on':''} ${open?'':'lock'}" data-a="rig" data-k="${k}" ${open?'':'disabled'} aria-pressed="${on}">${rigImg(k)}<div><em>${g.fac}</em><strong>${g.name}</strong><p class="who">${g.who}</p><p>${open?g.perk:'Locked. They lend this to a Ledger of '+g.need+'. Yours is '+led+'.'}</p><span class="stats">Hull ${g.hull} · Spd ${pct(g.spd)} · Ram ${pct(g.ram)}</span></div></button>`}
+    h+=`<button class="rigc ${on?'on':''} ${open?'':'lock'}" data-a="rig" data-k="${k}" ${open?'':'disabled'} aria-pressed="${on}">${rigImg(k)}<div><em>${g.fac}</em><strong>${g.name}</strong><p>${open?g.perk:'Locked. Unlocks at Reputation '+g.need+'. Yours is '+led+'.'}</p><span class="stats">Hull ${g.hull} · Speed ${pct(g.spd)} · Grip ${pct(g.grip)} · Ram ${pct(g.ram)}</span></div></button>`}
   const cs=UI.roll.c.map((ci,i)=>{const c=CONTRACTS[ci];return`<button class="btn ghost ct ${UI.roll.ci===i?'on':''}" data-a="ct" data-i="${i}" aria-pressed="${UI.roll.ci===i}">${c.s(c.n)}<b>pays ${c.pay}</b></button>`}).join('');
-  show('roll',`<span class="corpline">Gunk's Garage · bay door</span><h2 class="hd">Pick a rig</h2><div class="rigs">${h}</div><h2 class="hd sm">Take a contract</h2><div class="row">${cs}</div><button class="btn go" data-a="go">Roll out</button><button class="btn ghost" data-a="title">Back</button>`,'dim');
+  show('roll',`<span class="corpline">Before the run</span><h2 class="hd">Pick a rig</h2><div class="rigs">${h}</div><h2 class="hd sm">Take a contract</h2><div class="row">${cs}</div><button class="btn go" data-a="go">Start</button><button class="btn ghost" data-a="title">Back</button>`,'dim');
 }
 function vBoard(){
   const led=META.ledger|0;let next=null;for(const k in RIGS)if(RIGS[k].need>led&&(!next||RIGS[k].need<RIGS[next].need))next=k;
-  let g='';for(let i=0;i<GUNK.length;i++){const n=String(i+1).padStart(2,'0');g+=i<META.gunk?`<div class="gk"><b>${n}</b><p>${esc(GUNK[i])}</p></div>`:`<div class="gk no"><b>${n}</b><p>Still out there.</p></div>`}
-  show('board',`<span class="corpline">The Board · what the Sump thinks of you</span>
-  <div class="ledger"><span>Ledger</span><b>${led}</b></div>
-  <p class="small note">${next?`${RIGS[next].need-led} more and the ${RIGS[next].fac} will lend you ${RIGS[next].name}.`:'Every garage in the Sump will lend you a rig.'} Every extraction counts. So do contracts, Surge 5 or deeper, cracking the Stack, and Gunk's parts. Wrecking a Collective rig burns two.</p>
-  <h2 class="hd sm">Where is Gunk</h2><p class="small note">Parts stamped with Gunk's mark keep turning up deep in the zone. Tank farms and the Stack are the best bets. ${META.gunk} of ${GUNK.length} brought home.</p><div class="gunk">${g}</div>
-  <button class="btn ghost" data-a="guide">Field guide · <b>${guideCount()[0]}</b> of ${guideCount()[1]}</button>
-  <div class="grid"><div><b>${META.runs}</b>Runs</div><div><b>${META.best.surge}</b>Deepest Surge</div><div><b>${META.best.out}</b>Best haul out</div></div>
+  show('board',`<span class="corpline">Progress</span>
+  <div class="ledger"><span>Reputation</span><b>${led}</b></div>
+  <p class="small note">${next?`${RIGS[next].need-led} more unlocks the ${RIGS[next].name}.`:'Every rig is unlocked.'} +1 for extracting, +1 for the contract, +1 for Surge 5 or higher, +1 for looting the Stronghold, +1 for a collectible. −2 for each rival rig you wreck.</p>
+  <h2 class="hd sm">Collectibles · ${META.gunk} of ${GUNK.length}</h2><p class="small note">One can drop per run, and it only counts if you extract with it. The Stronghold always drops one. Toxic Tanks often do. Pumps sometimes do.</p>
+  <button class="btn ghost" data-a="guide">Guide · <b>${guideCount()[0]}</b> of ${guideCount()[1]}</button>
+  <div class="grid"><div><b>${META.runs}</b>Runs</div><div><b>${META.best.surge}</b>Highest Surge</div><div><b>${META.best.out}</b>Best haul</div></div>
   <button class="btn" data-a="title">Back</button>`,'dim');
 }
 function vLevel(){
   const own=s=>Object.keys(S.w).some(k=>W[k].s===s);
   const cards=S.choices.map((c,i)=>{
-    if(c.kind==='e'){const w=W[c.k],v=EVO[c.k];return`<button class="card E" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>Final form · ${w.name} + ${STRAIN[v.need]}</em><strong>${v.name}</strong><p>${v.d}</p></div></button>`}
-    if(c.kind==='w'){const w=W[c.k],l=S.w[c.k]||0,v=EVO[c.k];return`<button class="card ${w.s}" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>${l?STRAIN[w.s]+' · level '+(l+1):'New strain · '+STRAIN[w.s]+' · '+STRAINSAY[w.s]}</em><strong>${w.name}${pips(l+1,5)}</strong><p>${w.d(l+1)}</p>${l>=2?`<p class="fin">Final form at level 5 with ${STRAIN[v.need]} aboard: ${v.name}.</p>`:''}</div></button>`}
-    const u=UP[c.k],l=S.up[c.k]||0;return`<button class="card U" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>Rig work</em><strong>${u.name}</strong><p>${u.d(l+1)}</p></div></button>`}).join('');
-  show('lv',`<div class="lvh"><span>THE SLICK TAKES</span><h2>Mutation ${S.buildV+1}</h2></div><div class="cards">${cards}</div>
-  <div class="legend"><div class="${own('V')&&own('C')?'on':''}"><span class="V">Hot</span> + <span class="C">Charged</span> = <b>Detonation</b></div><div class="${own('A')&&own('V')?'on':''}"><span class="A">Coated</span> + <span class="V">Hot</span> = <b>Tar Fire</b></div><div class="${own('A')&&own('C')?'on':''}"><span class="A">Coated</span> + <span class="C">Charged</span> = <b>Live Wire</b></div></div>
-  <p class="small">${S.slots>=4?'All four slots are taken. From here you go deeper, not wider.':(4-S.slots)+' strain slot'+(4-S.slots===1?'':'s')+' left. No take-backs.'}</p>`,'lv');
+    if(c.kind==='e'){const w=W[c.k],v=EVO[c.k];return`<button class="card E" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>Final form · ${w.name} + a ${STRAIN[v.need]} weapon</em><strong>${v.name}</strong><p>${v.d}</p></div></button>`}
+    if(c.kind==='w'){const w=W[c.k],l=S.w[c.k]||0,v=EVO[c.k];return`<button class="card ${w.s}" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>${l?STRAIN[w.s]+' weapon · level '+(l+1):'New '+STRAIN[w.s]+' weapon · '+STRAINSAY[w.s]}</em><strong>${w.name}${pips(l+1,5)}</strong><p>${w.d(l+1)}</p>${l>=2?`<p class="fin">Final form at level 5 with a ${STRAIN[v.need]} weapon aboard: ${v.name}.</p>`:''}</div></button>`}
+    const u=UP[c.k],l=S.up[c.k]||0;return`<button class="card U" data-a="pick" data-i="${i}"><svg viewBox="0 0 56 56">${ICON[c.k]}</svg><div><em>Rig upgrade</em><strong>${u.name}</strong><p>${u.d(l+1)}</p></div></button>`}).join('');
+  show('lv',`<div class="lvh"><span>LEVEL UP</span><h2>Upgrade ${S.buildV+1}</h2></div><div class="cards">${cards}</div>
+  <div class="legend"><div class="${own('V')&&own('C')?'on':''}"><span class="V">Burning</span> + <span class="C">Shocked</span> = <b>Explosion</b></div><div class="${own('A')&&own('V')?'on':''}"><span class="A">Slimed</span> + <span class="V">Burning</span> = <b>Fire Patch</b></div><div class="${own('A')&&own('C')?'on':''}"><span class="A">Slimed</span> + <span class="C">Shocked</span> = <b>Chain Stun</b></div></div>
+  <p class="small">${S.slots>=4?'All four weapon slots are taken. From here you level up what you have.':(4-S.slots)+' weapon slot'+(4-S.slots===1?'':'s')+' left. Picks are permanent.'}</p>`,'lv');
   sfx('lv');
 }
 function vPause(){
-  show('pause',`<h2 class="hd">Engine idling</h2><button class="btn" data-a="resume">Back on the gas</button>
+  show('pause',`<h2 class="hd">Paused</h2><button class="btn" data-a="resume">Resume</button>
   <div class="row"><button class="btn ghost" data-a="mute">Sound ${META.muted?'off':'on'}</button><button class="btn ghost" data-a="shake">Shake ${META.shake?'on':'off'}</button></div>
-  <button class="btn ghost" data-a="abandon">Abandon the rig</button><p class="small">Abandoning counts as losing it. You keep ${Math.round((T.deathKeep+.1*META.up.ins)*100)}% of ${S.haul} scrap. Canisters go down with the rig.</p>`,'dim');
+  <button class="btn ghost" data-a="abandon">Abandon run</button><p class="small">Abandoning counts as losing the rig. You keep ${Math.round((T.deathKeep+.1*META.up.ins)*100)}% of ${S.haul} scrap and none of the fuel cans.</p>`,'dim');
 }
 function vOver(){
   const o=S.over,ok=o.kind==='extract',mm=Math.floor(o.time/60),ss=String(Math.floor(o.time%60)).padStart(2,'0'),rc=S.react;
-  const un=o.unlock.map(k=>`<div class="unlock"><small>The ${RIGS[k].fac} will lend you a rig</small><img src="${RIGURL[k]}" alt="" width="120" height="80"><span>${RIGS[k].name}</span></div>`).join('');
-  const gk=o.gunkLine?`<div class="frag"><small>Gunk's trail · part ${META.gunk} of ${GUNK.length}</small>${esc(o.gunkLine)}</div>`:o.lostGunk?`<div class="frag lost"><small>Gunk's trail</small>The stamped part went down with the rig. It is still out there.</div>`:'';
-  const ni=noticeDue(),nt=ni<0?'':noticeHtml(ni);
-  show('over',`<h1 class="res ${ok?'ok':'bad'}">${ok?'Hauled<br>out':'Rig<br>lost'}</h1>
-  <p class="pitch">${ok?'Up the Ramp with the tank full. The Frequency is already telling it bigger than it was.':'The Sump keeps the rig. You walk home with what fits in your pockets.'}</p>
-  <div class="tally"><div><span>Scrap</span><span>${o.haul}</span></div><div><span>Slick canisters${ok?' × '+T.canValue:''}</span><span class="${ok?'A':'V'}">${ok?o.cans+' = '+o.cans*T.canValue:o.cans?o.cans+', lost with the rig':'0'}</span></div>
-  ${ok?`<div><span>Surge ${o.surge} bonus</span><span>×${o.mult.toFixed(1)}</span></div><div><span>Contract: ${esc(S.contract.s)}</span><span>${o.done?'+'+o.bonus:'missed'}</span></div>`:`<div><span>What fit in your pockets</span><span>${Math.round((T.deathKeep+.1*META.up.ins)*100)}%</span></div>`}
-  <div><span>Ledger${o.burnt?' · '+o.burnt+' rig'+(o.burnt>1?'s':'')+' wrecked':''}</span><span class="${o.led<0?'V':'A'}">${o.led>0?'+':''}${o.led} · now ${o.ledger}</span></div>
+  const un=o.unlock.map(k=>`<div class="unlock"><small>Rig unlocked · ${RIGS[k].fac}</small><img src="${RIGURL[k]}" alt="" width="120" height="80"><span>${RIGS[k].name}</span></div>`).join('');
+  const gk=o.gunkLine?`<div class="frag"><small>Collectible</small>${META.gunk} of ${GUNK.length} found. +1 Reputation.</div>`:o.lostGunk?`<div class="frag lost"><small>Collectible</small>Lost with the rig. It can drop again.</div>`:'';
+  show('over',`<h1 class="res ${ok?'ok':'bad'}">${ok?'Extracted':'Rig<br>lost'}</h1>
+  <p class="pitch">${ok?'You got out. Everything you carried is banked.':'You keep a share of the scrap and none of the fuel cans.'}</p>
+  <div class="tally"><div><span>Scrap</span><span>${o.haul}</span></div><div><span>Fuel cans${ok?' × '+T.canValue:''}</span><span class="${ok?'A':'V'}">${ok?o.cans+' = '+o.cans*T.canValue:o.cans?o.cans+', lost with the rig':'0'}</span></div>
+  ${ok?`<div><span>Surge ${o.surge} bonus</span><span>×${o.mult.toFixed(1)}</span></div><div><span>Contract: ${esc(S.contract.s)}</span><span>${o.done?'+'+o.bonus:'missed'}</span></div>`:`<div><span>Scrap kept</span><span>${Math.round((T.deathKeep+.1*META.up.ins)*100)}%</span></div>`}
+  <div><span>Reputation${o.burnt?' · '+o.burnt+' rival'+(o.burnt>1?'s':'')+' wrecked':''}</span><span class="${o.led<0?'V':'A'}">${o.led>0?'+':''}${o.led} · now ${o.ledger}</span></div>
   <div class="tot"><span>Banked${o.newBest?' · new best':''}</span><span id="bankn">0</span></div></div>
-  ${un}${gk}${nt}
-  <div class="grid"><div><b>${mm}:${ss}</b>Time</div><div><b>${S.kills}</b>Scrapped</div><div><b>×${S.bestCombo}</b>Best chain</div><div><b>${rc.det+rc.tar+rc.wire}</b>Reactions</div><div><b>${rc.full}</b>Full Remed.</div><div><b>${o.heat}</b>Heat</div></div>
-  <button class="btn go" data-a="again">Run it again</button><div class="row"><button class="btn ghost" data-a="run">Change rig</button><button class="btn ghost" data-a="garage">Garage · <b>${META.bank}</b></button></div><button class="btn ghost" data-a="title">Title</button>`,'dim');
+  ${un}${gk}
+  <div class="grid"><div><b>${mm}:${ss}</b>Time</div><div><b>${S.kills}</b>Kills</div><div><b>×${S.bestCombo}</b>Best chain</div><div><b>${rc.det+rc.tar+rc.wire}</b>Reactions</div><div><b>${rc.full}</b>Mega Blasts</div><div><b>${o.heat}</b>Heat</div></div>
+  <button class="btn go" data-a="again">Run again</button><div class="row"><button class="btn ghost" data-a="run">Change rig</button><button class="btn ghost" data-a="garage">Upgrades · <b>${META.bank}</b></button></div><button class="btn ghost" data-a="title">Title</button>`,'dim');
   const el=$('bankn'),t0=performance.now();(function tick(){const k=Math.min(1,(performance.now()-t0)/900);if(!el.isConnected)return;el.textContent=Math.round(o.bank*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick)})();
 }
 function startRun(o){auInit();newRun(o||{});resize();UI.last={};UI.tags={};UI.toastT=0;$('toast').classList.remove('on');$('build').innerHTML='';$('hold').textContent='';$('dump').hidden=true;show('');}
@@ -1354,7 +1320,6 @@ const ACT={
   rig(d){if((META.ledger|0)>=RIGS[d.k].need){META.rig=d.k;vRoll()}},
   ct(d){UI.roll.ci=+d.i;vRoll()},
   title(){toMenu();vTitle()},how(){vHow()},garage(){vGarage()},board(){vBoard()},guide(){toMenu();vGuide()},
-  notices(){vNotices()},
   buy(d){const k=d.k,l=META.up[k]||0,cost=garageCost(k,l);if(l<GARAGE[k].max&&META.bank>=cost){META.bank-=cost;META.up[k]=l+1;saveMeta();vGarage()}},
   pick(d){if(S.state!=='levelup')return;sfx('pickc');choose(+d.i);if(S.state==='levelup')vLevel();else show('')},
   resume(){S.state='play';show('')},
