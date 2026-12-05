@@ -26,23 +26,25 @@ v0.5. On top of the v0.3 "depth update" and v0.4 "legibility update", it makes S
 - The display fonts. The test browser could not reach Google Fonts, so every screenshot used fallbacks.
 - Sound, haptics, and frame rate on a real mid-range phone.
 
-## Bot numbers at handoff
+## Bot numbers
 
 `node tools/sim.js balance`, Tow Rig, bot driver:
 
 | Strategy | Runs | Got out | Median length | Banked | Ledger per run |
 |---|---|---|---|---|---|
-| Leave at Surge 3 | 40 | 34 | 90 s | 272 | 1.6 |
-| Leave at Surge 4 | 40 | 33 | 117 s | 364 | 1.8 |
-| Never leave unless hurt | 40 | 24 | 135 s | 332 | 1.5 |
+| Leave at Surge 3 | 300 | 280 | 93 s | 314 | 1.8 |
+| Leave at Surge 4 | 300 | 271 | 125 s | 399 | 2.0 |
+| Never leave unless hurt | 40 | 19 | 164 s | 277 | 1.1 |
+
+These are from after the seeded-randomness change. Over 300 runs the build before it got out 281 and 265 times, so the change did not move the balance. The handoff table used 40 runs, which is too few to compare against.
 
 The bot carries out five or six canisters on a typical run, which is a little under half of what it banks. It finds a Gunk part on about half its runs, reaches a final form in about a third of two-minute runs, and cracks the Stack on a little over half its attempts. It does not focus one weapon, so a person will see final forms sooner.
 
 ## Known debts
 
 1. **Rules and view still share one closure.** The source is now 17 script files under `src/`, but they are concatenated, not real modules, and many lines are still very long. Nothing but convention stops a rules file touching the DOM.
-2. **Gameplay paths that use `Math.random()`**: pickup scatter in `drop()`, crate scatter in `dump()`, fire-zone tick offsets, the pickup-merge choice. The test harness pins `Math.random` so replays are exact, but the game itself is not replayable from a seed alone.
-3. **No debug overlay or tuning panel.** The `__SUMP` global is the only handle.
+2. **The debug tools have not been used on a phone.** The overlay and tuning panel were checked in a phone-sized desktop browser only. The three-finger tap is untested on a real touch screen, and its first two fingers still steer and fire Redline.
+3. **The tuning panel only covers `T`.** Enemy, weapon and rig tables (`E`, `W`, `EVO`, `RIGS`) have no sliders.
 4. **Save data has no version field.** Key `sump-surge-runner-v1`, merged over defaults on load.
 5. **Balance is tuned against a bot**, not a person.
 6. **Names invented without Pete's sign-off** are listed in DECISIONS.md.
@@ -50,6 +52,7 @@ The bot carries out five or six canisters on a typical run, which is a little un
 ## Next, in order
 
 1. Done: split into `src/` with a build that emits the same single file.
-2. Tuning pass from Pete's playtest notes, with a debug overlay and a live tuning panel.
-3. Deploy as an installable page on GitHub Pages, the way Pete's earlier Sump roguelite is deployed.
-4. The Divisions update (`docs/ROADMAP.md`).
+2. Done: debug overlay, tuning panel, and every gameplay path on the seeded `R()` (a run replays from its seed).
+3. Tuning pass from Pete's playtest notes, one problem per ask (`BUG_REPORT.md` has the template).
+4. Deploy as an installable page on GitHub Pages, the way Pete's earlier Sump roguelite is deployed.
+5. The Divisions update (`docs/ROADMAP.md`).

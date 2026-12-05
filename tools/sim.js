@@ -15,7 +15,7 @@ function mulberry(a){return function(){a=(a+0x6D2B79F5)|0;let t=a;t=Math.imul(t^
 const realRandom=Math.random;
 function resetMeta(){const M=G.META;M.bank=0;M.ledger=0;M.gunk=0;M.runs=0;M.tips={};M.rig='garage';for(const k in M.up)M.up[k]=0;M.best.surge=0;M.best.out=0}
 function playRun(seed,rig,o){
-  o=o||{};resetMeta();Math.random=mulberry((seed^0x5bd1e995)>>>0);   // effects RNG pinned too, so runs replay exactly
+  o=o||{};resetMeta();Math.random=mulberry((seed^0x5bd1e995^(o.fx||0))>>>0);   // effects RNG pinned too, so runs replay exactly
   G.newRun({seed,bot:true,rig});const S=G.S;let steps=0;S.botStack=!!o.stack;
   while(S.state!=='over'&&steps<60*60*12){
     if(S.state==='levelup'){let best=0,bs=-1;S.choices.forEach((c,j)=>{let sc=c.kind==='e'?9:c.kind==='w'?(S.w[c.k]?2:3):1;if(c.k==='plate'&&S.rig.hull<S.rig.max*.5)sc=4;if(sc>bs){bs=sc;best=j}});G.choose(best);continue}
@@ -29,6 +29,8 @@ function playRun(seed,rig,o){
 const digest=S=>[S.over?S.over.kind:'timeout',S.t.toFixed(2),S.kills,S.haul,S.cans,S.level,S.surge.toFixed(3),S.heat.toFixed(3),S.rig.x.toFixed(1),S.rig.y.toFixed(1),S.drained,S.tanks,S.react.det,S.react.tar,S.react.wire,S.react.full,S.over?S.over.bank:0].join('|');
 if(mode==='golden'){
   const out={};for(const rig of Object.keys(G.RIGS))for(let i=1;i<=4;i++)out[rig+'#'+i]=digest(playRun(i*7919,rig,{leaveAt:3}));
+  // A run must depend on its seed alone: replay with a different effects RNG and expect the same digest.
+  for(const rig of Object.keys(G.RIGS)){const k=rig+'#1',d=digest(playRun(7919,rig,{leaveAt:3,fx:0x2545F491}));if(d!==out[k]){console.error('seed replay MISMATCH '+k+': the run changed when only Math.random() changed, so a gameplay path is not using R()\n  seeded  '+out[k]+'\n  varied  '+d);process.exit(1)}}
   if(process.argv.includes('--write')){fs.writeFileSync(GOLD,JSON.stringify({node:process.version,runs:out},null,1)+'\n');console.log('golden: wrote '+Object.keys(out).length+' digests ('+process.version+')');process.exit(0)}
   if(!fs.existsSync(GOLD)){console.error('golden: tools/golden.json is missing. Run: node tools/sim.js golden --write');process.exit(1)}
   const g=JSON.parse(fs.readFileSync(GOLD,'utf8'));let bad=0;
