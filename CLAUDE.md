@@ -4,7 +4,7 @@ Read this, then `STATE.md`, before touching anything.
 
 ## What this is
 
-A one-thumb, portrait, real-time driving action game for phones, played from a link. It is set in Pete's universe "The Sump" (`docs/LORE.md`). The current build is v0.5: one `index.html`, about 145 KB, with no dependencies. What every system does and every number behind it is in `docs/DESIGN.md`.
+A one-thumb, portrait, real-time driving action game for phones, played from a link. It is set in Pete's universe "The Sump" (`docs/LORE.md`). The current build is v0.5: source in `src/`, built into one `index.html` of about 145 KB, with no dependencies. What every system does and every number behind it is in `docs/DESIGN.md`.
 
 ## Stack (frozen; change it only with a new line in DECISIONS.md)
 
@@ -14,10 +14,16 @@ A one-thumb, portrait, real-time driving action game for phones, played from a l
 
 ## How the code is laid out
 
-`index.html` holds the CSS, the markup and one script. The script has two halves, marked by banner comments:
+The source is in `src/`. `node tools/build.js` joins it into `index.html`, which is the game and is committed. **Edit `src/`, never `index.html`**, then rebuild; the check fails if the two disagree.
 
-- **RULES** (top). Pure game logic. No DOM, no canvas, no audio. It runs headless in Node. A run lives in one object, `S`. What persists between runs lives in `META`. Every tunable is in a table: `T` (global numbers), `E` (enemies), `W` and `EVO` (weapons and final forms), `RIGS`, `GARAGE`, `CONTRACTS`, `GUNK`.
-- **VIEW** (bottom, after `if(HEADLESS)return;`). Reads `S` and paints it. Owns input, the HUD, the screens and the sound.
+- `src/page.html` is the page shell, `src/style.css` the CSS, `src/markup.html` the markup.
+- `src/rules/*.js` and `src/view/*.js` are the script. They are not ES modules: the build concatenates them, in the order listed in `tools/build.js`, inside one closure. A file can use anything declared in a file above it. A new file must be added to that list.
+- The tunables tables are in `src/rules/tunables.js`. The field guide and other game text are in `src/rules/text.js`.
+
+The script has two halves:
+
+- **RULES** (`src/rules/`). Pure game logic. No DOM, no canvas, no audio. It runs headless in Node. A run lives in one object, `S`. What persists between runs lives in `META`. Every tunable is in a table: `T` (global numbers), `E` (enemies), `W` and `EVO` (weapons and final forms), `RIGS`, `GARAGE`, `CONTRACTS`, `GUNK`.
+- **VIEW** (`src/view/`, after the `if(HEADLESS)return;` line the build inserts). Reads `S` and paints it. Owns input, the HUD, the screens and the sound.
 
 Keep that wall. Rules never touch the DOM. The view changes rules state only through the exported functions (`newRun`, `update`, `choose`, `redline`, `dump`). `globalThis.__SUMP` exposes the rules API for tests and debugging.
 
@@ -25,6 +31,7 @@ Keep that wall. Rules never touch the DOM. The view changes rules state only thr
 
 `bash tools/check.sh` must pass before every commit. It runs:
 
+0. a check that `index.html` is what `src/` builds;
 1. a parse check of the game script;
 2. **golden replays**: fixed seeds driven by a bot, compared digest-for-digest with `tools/golden.json`;
 3. a balance summary (read it, it is not pass/fail);

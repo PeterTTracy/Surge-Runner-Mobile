@@ -2,6 +2,7 @@
 # One command that proves the build still loads and still plays the same.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+node tools/build.js --check
 node tools/sim.js syntax
 node tools/sim.js golden
 node tools/sim.js balance 20 4
